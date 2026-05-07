@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head prefix="og: http://ogp.me/ns# article: http://ogp.me/ns/article#">
+    <meta charset="UTF-8" />
+    <meta name="generator" content="Hugo 0.120.0"><meta name="theme-color" content="#fff" />
+    <meta name="color-scheme" content="light dark">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
+    <meta http-equiv="Cache-Control" content="no-transform" />
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
+    <title>TRC《2024年上半年数据泄露分析》报告解读｜复杂多变的网络攻击技术导致数据泄露事件频发 | JOON</title>
+    <link rel="stylesheet" href="/css/meme.min.985acea6dc6d7aae30cac83f51e0408b0e4ebce1f290c57165d41808d098189b.css"/>
+    <script src="/js/meme.min.e46abe484398824efc70edec3126437916974df592d7c395b44f8f60e0f57e9d.js"></script>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB&#43;Garamond:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;family=Noto&#43;Serif&#43;SC:wght@400;500;700&amp;family=Source&#43;Code&#43;Pro:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB&#43;Garamond:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;family=Noto&#43;Serif&#43;SC:wght@400;500;700&amp;family=Source&#43;Code&#43;Pro:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" /></noscript>
+    <meta name="description" content="TRC《2024年上半年数据泄露分析》报告解读｜复杂多变的网络攻击技术导致数据泄露事件频发" />
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="canonical" href="https://cloud-Xolt.github.io/posts/itrc-data-leak-2024h1/" />
+    <meta property="og:title" content="TRC《2024年上半年数据泄露分析》报告解读｜复杂多变的网络攻击技术导致数据泄露事件频发" />
+    <meta property="og:description" content="TRC《2024年上半年数据泄露分析》报告解读｜复杂多变的网络攻击技术导致数据泄露事件频发" />
+    <meta property="og:url" content="https://cloud-Xolt.github.io/posts/itrc-data-leak-2024h1/" />
+    <meta property="og:type" content="article" />
+    <meta property="article:published_time" content="2026-04-24T10:00:00+08:00" />
+    </head>
+    <body>
+        <div class="container">
+    <header class="header">
+            <div class="header-wrapper">
+                <div class="header-inner single">
+    <div class="site-brand">
+            <a href="/" class="brand">JOON</a>
+    </div>
+                    <nav class="nav">
+    <ul class="menu" id="menu">
+                <li class="menu-item active"><a href="/posts/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon archive"><path d="M32 448c0 17.7 14.3 32 32 32h384c17.7 0 32-14.3 32-32V160H32v288zm160-212c0-6.6 5.4-12 12-12h104c6.6 0 12 5.4 12 12v8c0 6.6-5.4 12-12 12H204c-6.6 0-12-5.4-12-12v-8zM480 32H32C14.3 32 0 46.3 0 64v48c0 8.8 7.2 16 16 16h480c8.8 0 16-7.2 16-16V64c0-17.7-14.3-32-32-32z"/></svg><span class="menu-item-name">文章摘要</span></a>
+                </li>
+                <li class="menu-item"><a href="/tags/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" class="icon tags"><path d="M497.941 225.941L286.059 14.059A48 48 0 0 0 252.118 0H48C21.49 0 0 21.49 0 48v204.118a48 48 0 0 0 14.059 33.941l211.882 211.882c18.744 18.745 49.136 18.746 67.882 0l204.118-204.118c18.745-18.745 18.745-49.137 0-67.882zM112 160c-26.51 0-48-21.49-48-48s21.49-48 48-48 48 21.49 48 48-21.49 48-48 48zm513.941 133.823L421.823 497.941c-18.745 18.745-49.137 18.745-67.882 0l-.36-.36L527.64 323.522c16.999-16.999 26.36-39.6 26.36-63.64s-9.362-46.641-26.36-63.64L331.397 0h48.721a48 48 0 0 1 33.941 14.059l211.882 211.882c18.745 18.745 18.745 49.137 0 67.882z"/></svg><span class="menu-item-name">生活瞬间</span></a>
+                </li>
+                <li class="menu-item"><a href="/about/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512" class="icon user-circle"><path d="M248 8C111 8 0 119 0 256s111 248 248 248 248-111 248-248S385 8 248 8zm0 96c48.6 0 88 39.4 88 88s-39.4 88-88 88-88-39.4-88-88 39.4-88 88-88zm0 344c-58.7 0-111.3-26.6-146.5-68.2 18.8-35.4 55.6-59.8 98.5-59.8 2.4 0 4.8.4 7.1 1.1 13 4.2 26.6 6.9 40.9 6.9 14.3 0 28-2.7 40.9-6.9 2.3-.7 4.7-1.1 7.1-1.1 42.9 0 79.7 24.4 98.5 59.8C359.3 421.4 306.7 448 248 448z"/></svg><span class="menu-item-name">关于我</span></a>
+                </li>
+                        <li class="menu-item">
+                            <a id="theme-switcher" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon theme-icon-light"><path d="M193.2 104.5l48.8-97.5a18 18 0 0128 0l48.8 97.5 103.4 -34.5a18 18 0 0119.8 19.8l-34.5 103.4l97.5 48.8a18 18 0 010 28l-97.5 48.8 34.5 103.4a18 18 0 01-19.8 19.8l-103.4-34.5-48.8 97.5a18 18 0 01-28 0l-48.8-97.5l-103.4 34.5a18 18 0 01-19.8-19.8l34.5-103.4-97.5-48.8a18 18 0 010-28l97.5-48.8-34.5-103.4a18 18 0 0119.8-19.8zM256 128a128 128 0 10.01 0M256 160a96 96 0 10.01 0"/></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon theme-icon-dark"><path d="M27 412a256 256 0 10154-407a11.5 11.5 0 00-5 20a201.5 201.5 0 01-134 374a11.5 11.5 0 00-15 13"/></svg></a>
+                        </li>
+    </ul>
+</nav>
+                </div>
+            </div>
+    <input type="checkbox" id="nav-toggle" aria-hidden="true" />
+    <label for="nav-toggle" class="nav-toggle"></label>
+    <label for="nav-toggle" class="nav-curtain"></label>
+    </header>
+    <main class="main single" id="main">
+    <div class="main-inner">
+        <article class="content post h-entry" data-align="justify" data-type="posts" data-toc-num="true">
+            <h1 class="post-title p-name">TRC《2024年上半年数据泄露分析》报告解读｜复杂多变的网络攻击技术导致数据泄露事件频发</h1>
+<div class="post-meta">
+        <time datetime="2026-04-24T10:00:00+08:00" class="post-meta-item published dt-published">4 月 24 日</time>
+        <span class="post-meta-item wordcount">6089</span>
+</div>
+            <div class="post-body e-content word-import-body">
+<div class=WordSection1 style='layout-grid:15.6pt'>
+
+<h1><span lang=EN-US>ITRC</span>《<span lang=EN-US>2024</span>年上半年数据泄露分析》报告解读｜复杂多变的网络攻击技术导致数据泄露事件频发</h1>
+
+<p class=MsoNormal align=center style='text-align:center'><span lang=EN-US
+style='font-size:22.0pt;line-height:125%;font-family:黑体'><span
+style='mso-spacerun:yes'>&nbsp;</span><o:p></o:p></span></p>
+
+<p class=MsoNormal align=center style='text-align:center'><span lang=EN-US
+style='mso-ascii-font-family:等线;mso-ascii-theme-font:minor-fareast;mso-hansi-font-family:
+等线;mso-hansi-theme-font:minor-fareast'><o:p>&nbsp;</o:p></span></p>
+
+<p class=MsoNormal align=center style='text-align:center'><span
+style='mso-ascii-font-family:等线;mso-ascii-theme-font:minor-fareast;mso-hansi-font-family:
+等线;mso-hansi-theme-font:minor-fareast'>专题 </span>《数据泄露分析》<span
+style='mso-ascii-font-family:等线;mso-ascii-theme-font:minor-fareast;mso-hansi-font-family:
+等线;mso-hansi-theme-font:minor-fareast'> <span lang=EN-US><span
+style='mso-spacerun:yes'>&nbsp;&nbsp;</span></span>标签 攻击向量 </span>源代码泄露 自建<span
+style='mso-ascii-font-family:等线;mso-ascii-theme-font:minor-fareast;mso-hansi-font-family:
+等线;mso-hansi-theme-font:minor-fareast'> 敏感信息泄露 云上资产 数据泄漏<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal><span lang=EN-US style='font-size:12.0pt;mso-bidi-font-size:
+14.0pt;line-height:125%;font-family:宋体'><o:p>&nbsp;</o:p></span></p>
+
+<p class=MsoNormal><span lang=EN-US style='mso-ascii-font-family:等线;mso-ascii-theme-font:
+minor-fareast;mso-hansi-font-family:等线;mso-hansi-theme-font:minor-fareast'><o:p>&nbsp;</o:p></span></p>
+
+<h2 align=left style='text-align:left'><b style='mso-bidi-font-weight:normal'>一、概述<span
+lang=EN-US><o:p></o:p></span></b></h2>
+
+<p class=MsoNormal><span lang=EN-US style='font-size:12.0pt;line-height:125%;
+font-family:宋体;mso-bidi-font-family:宋体'><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp; </span></span><span
+lang=EN-US>2024</span>年<span lang=EN-US>7</span>月，身份盗窃资源中心（<span lang=EN-US>Identity
+Theft Resource Center, ITRC</span>）发布了《<span lang=EN-US>2024</span>年上半年数据泄露分析》<a
+style='mso-endnote-id:edn1' href="#_edn1" name="_ednref1" title=""><span
+class=MsoEndnoteReference><span lang=EN-US><span style='mso-special-character:
+footnote'><![if !supportFootnotes]><span class=MsoEndnoteReference><span
+lang=EN-US style='font-size:10.5pt;line-height:125%;font-family:等线;mso-ascii-theme-font:
+minor-latin;mso-fareast-theme-font:minor-fareast;mso-hansi-theme-font:minor-latin;
+mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:minor-bidi;
+mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:AR-SA'>[1]</span></span><![endif]></span></span></span></a>（<span
+lang=EN-US>H1 2024 Data Breach Analysis</span>）。报告统计了<span lang=EN-US>2024</span>年<span
+lang=EN-US>1</span>月<span lang=EN-US>7</span>日至<span lang=EN-US>2024</span>年<span
+lang=EN-US>6</span>月<span lang=EN-US>30</span>日期间发生的<span lang=EN-US>1571</span>起网络攻击事件。这一期间内，全球数据泄露事件不仅数量显著增长，受害者人数更是因几起大规模攻击而激增。随着攻击者手法的日益复杂与多样化，网络攻击的规模和威胁也在不断扩大，企业和组织正面临前所未有的安全挑战。接下来，我们将结合统计报告中的数据，就报告结论进行解读，分析数据背后的关键趋势和安全挑战。<span
+lang=EN-US style='font-size:12.0pt;line-height:125%;font-family:宋体;mso-bidi-font-family:
+宋体'><o:p></o:p></span></p>
+
+<h2 align=left style='text-align:left'><b style='mso-bidi-font-weight:normal'>二、<span
+lang=EN-US>ITRC</span>简介<span lang=EN-US><o:p></o:p></span></b></h2>
+
+<p class=MsoNormal><span lang=EN-US style='font-size:12.0pt;line-height:125%;
+font-family:宋体;mso-bidi-font-family:宋体'><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp; </span></span>身份盗窃资源中心（<span
+lang=EN-US>Identity Theft Resource Center, ITRC</span>），于<span lang=EN-US>1999</span>年<span
+lang=EN-US>12</span>月在美国<span lang=EN-US><a
+href="https://en.wikipedia.org/wiki/California" title=加利福尼亚州><span lang=EN-US
+style='color:windowtext;text-decoration:none;text-underline:none'><span
+lang=EN-US>加利福尼亚州</span></span></a></span>圣地亚哥<span lang=EN-US><a
+href="https://en.wikipedia.org/wiki/San_Diego" title="San Diego"><span
+lang=EN-US style='color:windowtext;text-decoration:none;text-underline:none'><span
+lang=EN-US>成立</span></span></a></span>，是一家非盈利性组织，资金来源于政府拨款、商业服务和赞助以及企业捐款。致力于授权和指导消费者、受害者、企业和政府，以最大程度地降低泄露风险并减轻身份泄露和犯罪带来的影响。<span
+lang=EN-US style='font-size:12.0pt;line-height:125%;font-family:宋体;mso-bidi-font-family:
+宋体'><o:p></o:p></span></p>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>ITRC</span>官网宣称，他们拥有美国最大的数据泄露信息数据库，泄露数据来源于政府机构、新闻媒体、公司新闻稿、文件和出版物、行业和贸易网站以及消费者或公司提供的直接通知。除发生重大数据泄露外，其余数据均在周内进行更新入库。其出版物主要包含“身份盗窃趋势和影响研究”、“数据泄露研究”两个专题，《<span
+lang=EN-US>2024</span>年上半年数据泄露分析》便是数据泄露研究专题<span class=GramE>下发布</span>的报告，该专题分别以“季度”、“半年度”以及“年度”的方式对外发布研究报告。</p>
+
+<h2 align=left style='text-align:left'><b style='mso-bidi-font-weight:normal'>三、关键结论分析<span
+lang=EN-US><o:p></o:p></span></b></h2>
+
+<h3 style='margin-top:0cm;line-height:115%'><b style='mso-bidi-font-weight:
+normal'>结论<span class=GramE>一</span>： 相比<span lang=EN-US>2023</span>年同期，<span
+lang=EN-US>2024</span>年上半年数据泄露事件数量增长<span lang=EN-US>14%</span>，受害者人数激增<span
+lang=EN-US>5</span>倍<span lang=EN-US><o:p></o:p></span></b></h3>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span>如图<span
+lang=EN-US>1</span>所示，<span lang=EN-US> ITRC</span>的统计数据显示，<span lang=EN-US>2024</span>年上半年，共发生了<span
+lang=EN-US>1571</span>起数据泄露事件，较<span lang=EN-US>2023</span>年同期的<span
+lang=EN-US>1382</span>起增长了约<span lang=EN-US>14%</span>，较<span lang=EN-US>2022</span>年同期的<span
+lang=EN-US>817</span>起增长了约<span lang=EN-US>92%</span>。此外，受影响的用户数量约为<span
+lang=EN-US>10.79</span>亿，几乎是<span lang=EN-US>2023</span>年（<span lang=EN-US>1.83</span>亿）的<span
+lang=EN-US>6</span>倍， <span lang=EN-US>2022</span>年（<span lang=EN-US>6.2</span>万）的<span
+lang=EN-US>17</span>倍。这一趋势表明，数据泄露事件的数量和影响范围都在快速扩大，企业和组织面临的安全挑战日益严峻。</p>
+
+<p class=MsoNormal align=center style='text-align:center;line-height:115%'><span
+lang=EN-US style='mso-no-proof:yes'><!--[if gte vml 1]><v:shapetype id="_x0000_t75"
+ coordsize="21600,21600" o:spt="75" o:preferrelative="t" path="m@4@5l@4@11@9@11@9@5xe"
+ filled="f" stroked="f">
+ <v:stroke joinstyle="miter"/>
+ <v:formulas>
+  <v:f eqn="if lineDrawn pixelLineWidth 0"/>
+  <v:f eqn="sum @0 1 0"/>
+  <v:f eqn="sum 0 0 @1"/>
+  <v:f eqn="prod @2 1 2"/>
+  <v:f eqn="prod @3 21600 pixelWidth"/>
+  <v:f eqn="prod @3 21600 pixelHeight"/>
+  <v:f eqn="sum @0 0 1"/>
+  <v:f eqn="prod @6 1 2"/>
+  <v:f eqn="prod @7 21600 pixelWidth"/>
+  <v:f eqn="sum @8 21600 0"/>
+  <v:f eqn="prod @7 21600 pixelHeight"/>
+  <v:f eqn="sum @10 21600 0"/>
+ </v:formulas>
+ <v:path o:extrusionok="f" gradientshapeok="t" o:connecttype="rect"/>
+ <o:lock v:ext="edit" aspectratio="t"/>
+</v:shapetype><v:shape id="图片_x0020_1" o:spid="_x0000_i1031" type="#_x0000_t75"
+ style='width:386.25pt;height:283.5pt;visibility:visible;mso-wrap-style:square'>
+ <v:imagedata src="/posts/itrc-data-leak-2024h1.files/image001.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img border=0 width=515 height=378
+src="/posts/itrc-data-leak-2024h1.files/image002.jpg" v:shapes="图片_x0020_1"><![endif]></span><span
+lang=EN-US style='font-size:12.0pt;line-height:115%;font-family:宋体;mso-bidi-font-family:
+宋体'><o:p></o:p></span></p>
+
+<p class=MsoNormal align=center style='text-align:center;line-height:115%'>图<span
+lang=EN-US>1 2022</span>到<span lang=EN-US>2024</span>年上半年泄露事件对比<!--[if mso & !supportInlineShapes & supportFields]><span
+lang=EN-US><span style='mso-element:field-begin;mso-field-lock:yes'></span> SHAPE
+<span style='mso-spacerun:yes'>&nbsp;</span>\* MERGEFORMAT <span
+style='mso-element:field-separator'></span></span><![endif]--><span lang=EN-US><!--[if gte vml 1]><v:rect
+ id="矩形_x0020_4" o:spid="_x0000_s2050" alt="受害者人数对比图" style='width:24.15pt;
+ height:24.15pt;visibility:visible;mso-wrap-style:square;mso-left-percent:-10001;
+ mso-top-percent:-10001;mso-position-horizontal:absolute;
+ mso-position-horizontal-relative:char;mso-position-vertical:absolute;
+ mso-position-vertical-relative:line;mso-left-percent:-10001;mso-top-percent:-10001;
+ v-text-anchor:top' o:gfxdata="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
+AA==
+" filled="f" stroked="f">
+ <o:lock v:ext="edit" aspectratio="t"/>
+ <w:wrap type="none"/>
+ <w:anchorlock/>
+</v:rect><![endif]--></span><!--[if mso & !supportInlineShapes & supportFields]><span
+lang=EN-US><v:shape id="_x0000_i1030" type="#_x0000_t75" style='width:24.15pt;
+ height:24.15pt'>
+ <v:imagedata croptop="-65520f" cropbottom="65520f"/>
+</v:shape><span style='mso-element:field-end'></span></span><![endif]--></p>
+
+<h3 style='margin-top:0cm;line-height:115%'><b style='mso-bidi-font-weight:
+normal'>结论二：<span lang=EN-US>TOP 10</span>数据泄露事件的受害者占总受害者人数的<span lang=EN-US>96%</span>以上，展示出少数事件对整体影响的显著性<span
+lang=EN-US><o:p></o:p></span></b></h3>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>2024</span>年上半年，共有<span
+lang=EN-US>10.79</span>亿用户受到数据泄露的影响，其中<span lang=EN-US>96%</span>以上的受害者源自少数几起大规模数据泄露事件。如图<span
+lang=EN-US>2</span>所示，<span lang=EN-US>Ticketmaster Entertainment</span>泄露事件影响了约<span
+lang=EN-US>5.6</span>亿人，<span lang=EN-US>Advance Auto Parts</span>事件波及约<span
+lang=EN-US>3.8</span>亿人，<span lang=EN-US>Dell Technologies</span>事件则涉及了<span
+lang=EN-US>4900</span>万人。除此之外，<span class=SpellE><span lang=EN-US>loanDepot</span></span>泄露事件影响了约<span
+lang=EN-US>1692</span>万人，<span lang=EN-US>Kaiser Foundation Health Plan</span>事件涉及<span
+lang=EN-US>1340</span>万人，美国环境保护署（<span lang=EN-US>EPA</span>）事件波及<span
+lang=EN-US>846</span>万人，<span lang=EN-US>Infosys McCamish Systems LLC</span>事件影响<span
+lang=EN-US>607</span>万人。其他重要事件还包括：<span lang=EN-US>Omni Hotels and Resorts</span>事件影响<span
+lang=EN-US>350</span>万人，<span lang=EN-US>Financial Business and Consumer
+Solutions</span>事件波及<span lang=EN-US>343</span>万人，<span lang=EN-US>A&amp;A
+Services dba Sav-Rx</span>事件影响<span lang=EN-US>281</span>万人。仅<span lang=EN-US>TOP
+10</span>数据泄露事件就影响超过<span lang=EN-US>10.41</span>亿人，超过总受害者人数的<span lang=EN-US>96%</span>。这意味着，虽然在<span
+lang=EN-US>2024</span>年上半年发生了<span lang=EN-US>1571</span>起数据泄露事件，但真正导致受害者人数激增的几乎仅是这些<span
+lang=EN-US>0.6%</span>的大型攻击事件。</p>
+
+<p class=MsoNormal><span lang=EN-US style='mso-no-proof:yes'><!--[if gte vml 1]><v:shape
+ id="图片_x0020_8" o:spid="_x0000_i1029" type="#_x0000_t75" style='width:415.5pt;
+ height:227.25pt;visibility:visible;mso-wrap-style:square'>
+ <v:imagedata src="/posts/itrc-data-leak-2024h1.files/image003.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img border=0 width=554 height=303
+src="/posts/itrc-data-leak-2024h1.files/image004.jpg" v:shapes="图片_x0020_8"><![endif]></span></p>
+
+<p class=MsoNormal align=center style='text-align:center'>图<span lang=EN-US>2
+Top 10</span>数据泄露事件受害者总人数统计</p>
+
+<p class=paragraph style='text-indent:24.0pt'><span lang=EN-US
+style='font-size:10.5pt;mso-ascii-font-family:等线;mso-ascii-theme-font:minor-latin;
+mso-fareast-font-family:等线;mso-fareast-theme-font:minor-fareast;mso-hansi-font-family:
+等线;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi'><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span><span
+style='font-size:10.5pt;mso-ascii-font-family:等线;mso-ascii-theme-font:minor-latin;
+mso-fareast-font-family:等线;mso-fareast-theme-font:minor-fareast;mso-hansi-font-family:
+等线;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi'>值得一提的是，<span lang=EN-US>TOP 10</span>数据泄露事件中，<span
+lang=EN-US>Ticketmaster<a style='mso-endnote-id:edn2' href="#_edn2"
+name="_ednref2" title=""><span class=MsoEndnoteReference><span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[2]</span></span><![endif]></span></span></a></span>和<span
+lang=EN-US>Advance&nbsp;<a style='mso-endnote-id:edn3' href="#_edn3"
+name="_ednref3" title=""><span class=MsoEndnoteReference><span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[3]</span></span><![endif]></span></span></a></span>所泄露的数据均来自<span
+lang=EN-US>Snowflake</span>服务，仅由<span lang=EN-US>Snowflake</span>攻击引起的数据泄露就影响了超过<span
+lang=EN-US>9</span>亿人，占到了总受害人数的<span lang=EN-US>83%</span>以上。<span lang=EN-US>Snowflake</span>作为<span
+lang=EN-US>SaaS</span>化数据库服务的全球领导者，为超过<span lang=EN-US>1</span>万家公司提供服务<a
+style='mso-endnote-id:edn4' href="#_edn4" name="_ednref4" title=""><span
+class=MsoEndnoteReference><span lang=EN-US><span style='mso-special-character:
+footnote'><![if !supportFootnotes]><span class=MsoEndnoteReference><span
+lang=EN-US style='font-size:10.5pt;line-height:125%;font-family:等线;mso-ascii-theme-font:
+minor-latin;mso-fareast-theme-font:minor-fareast;mso-hansi-theme-font:minor-latin;
+mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:minor-bidi;
+mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:AR-SA'>[4]</span></span><![endif]></span></span></span></a>。这也反映出大企业和知名服务在网络攻击中具有极高的价值，一旦针对这些大型企业的攻击生效，其供应链的上下游企业也将面临连锁反应，可能引发大规模的数据泄露。而这种<span
+lang=EN-US>“</span>雪崩效应<span lang=EN-US>”</span>使得少数大型攻击事件能够波及大部分受害者，放大了事件的影响范围。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<h3 style='margin-top:0cm;line-height:115%'><b style='mso-bidi-font-weight:
+normal'>结论三：金融服务业和医疗行业依然是网络攻击的主要目标<span lang=EN-US><o:p></o:p></span></b></h3>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span>如图<span
+lang=EN-US>3</span>所示，在<span lang=EN-US>2024</span>年上半年，金融服务业和医疗行业在<span
+lang=EN-US>2024</span>年上半年依然是最受攻击的行业：</p>
+
+<p class=MsoNormal><span lang=EN-US style='mso-no-proof:yes'><!--[if gte vml 1]><v:shape
+ id="图片_x0020_9" o:spid="_x0000_i1028" type="#_x0000_t75" style='width:407.25pt;
+ height:290.25pt;visibility:visible;mso-wrap-style:square'>
+ <v:imagedata src="/posts/itrc-data-leak-2024h1.files/image005.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img border=0 width=543 height=387
+src="/posts/itrc-data-leak-2024h1.files/image006.jpg" v:shapes="图片_x0020_9"><![endif]></span></p>
+
+<p class=MsoNormal align=center style='text-align:center'>图<span lang=EN-US>3 <span
+style='mso-bidi-font-weight:bold'>2022-2024</span></span><span
+style='mso-bidi-font-weight:bold'>年各行业上半年数据泄露事件与受害者人数</span></p>
+
+<p class=MsoNormal><strong><span style='font-family:等线;mso-ascii-theme-font:
+minor-latin;mso-fareast-theme-font:minor-fareast;mso-hansi-theme-font:minor-latin;
+mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:minor-bidi'>金融服务业：</span></strong>在<span
+lang=EN-US>2024</span>年上半年，金融服务业发生了<span lang=EN-US>407</span>起数据泄露事件，占总体事件的近<span
+lang=EN-US>26%</span>。该行业受害者人数相比<span lang=EN-US>2023</span>年同期减少了<span
+lang=EN-US>31.5%</span>，从<span lang=EN-US>4149</span>万下降至<span lang=EN-US>2841</span>万。这一趋势表明，金融服务业的防御措施可能取得了一定成效。由于金融数据的高价值和行业的高利润等特性，该行业仍将是攻击者的重要目标，报告中事件数量的上升也支撑了这一看法。因此，该行业仍需提高安全防护标准，以应对持续的攻击威胁。<b><span
+lang=EN-US><o:p></o:p></span></b></p>
+
+<p class=MsoNormal><strong><span style='font-family:等线;mso-ascii-theme-font:
+minor-latin;mso-fareast-theme-font:minor-fareast;mso-hansi-theme-font:minor-latin;
+mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:minor-bidi'>医疗行业：</span></strong><span
+lang=EN-US>2024</span>年上半年，医疗行业共发生了<span lang=EN-US>236</span>起数据泄露事件导致约<span
+lang=EN-US>2688</span>万人受影响。虽然<span lang=EN-US>2024</span>年上半年医疗行业的数据泄露事件数量较<span
+lang=EN-US>2023</span>年下降了<span lang=EN-US>37%</span>，但其依然是受攻击的重灾区。<span
+style='mso-bidi-font-weight:bold'>医疗数据不仅涉及个人隐私，还有详细的健康记录，这无疑</span>增加了医疗数据的敏感价值<span
+style='mso-bidi-font-weight:bold'>，加之</span>远程医疗和数字医疗系统的推广，使得该行业面临的安全挑战更加严峻。</p>
+
+<p class=MsoNormal style='margin-bottom:0cm;line-height:normal'><strong><span
+lang=EN-US style='font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi'><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span></strong>总体而言，金融和医疗行业之所以成为网络攻击的重灾区，主要源于其数据的高价值性。<span
+lang=EN-US>IBM</span>发布的《<span lang=EN-US>2024</span>年数据泄露成本报告》中从数据泄漏成本的角度证实了这一说法的有效性<a
+style='mso-endnote-id:edn5' href="#_edn5" name="_ednref5" title=""><span
+class=MsoEndnoteReference><span lang=EN-US><span style='mso-special-character:
+footnote'><![if !supportFootnotes]><span class=MsoEndnoteReference><span
+lang=EN-US style='font-size:10.5pt;line-height:125%;font-family:等线;mso-ascii-theme-font:
+minor-latin;mso-fareast-theme-font:minor-fareast;mso-hansi-theme-font:minor-latin;
+mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:minor-bidi;
+mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:AR-SA'>[5]</span></span><![endif]></span></span></span></a>，如图<span
+lang=EN-US>4</span>所示，医疗行业和金融行业泄露成本分别为<span lang=EN-US>977</span>万美元和<span
+lang=EN-US>608</span>万美元，远高于其他行业。<span lang=EN-US style='font-size:12.0pt;
+font-family:宋体;mso-bidi-font-family:宋体'><o:p></o:p></span></p>
+
+<p class=MsoNormal align=center style='text-align:center'><span lang=EN-US
+style='mso-no-proof:yes'><!--[if gte vml 1]><v:shape id="图片_x0020_2" o:spid="_x0000_i1027"
+ type="#_x0000_t75" style='width:414.75pt;height:255.75pt;visibility:visible;
+ mso-wrap-style:square'>
+ <v:imagedata src="/posts/itrc-data-leak-2024h1.files/image007.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img border=0 width=553 height=341
+src="/posts/itrc-data-leak-2024h1.files/image008.jpg" v:shapes="图片_x0020_2"><![endif]></span><strong><span
+lang=EN-US style='font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi'><o:p></o:p></span></strong></p>
+
+<p class=MsoNormal align=center style='text-align:center'><span
+style='mso-bidi-font-weight:bold'>图<span lang=EN-US>4 </span>各行业数据泄露成本<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<h2 align=left style='text-align:left'><b style='mso-bidi-font-weight:normal'>四、攻击向量分析<span
+lang=EN-US><o:p></o:p></span></b></h2>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span>如图<span
+lang=EN-US>5</span>所示， <span lang=EN-US>ITRC </span>对<span lang=EN-US>2024</span>年上半年数据泄露事件的攻击向量进行了统计，同时也与<span
+lang=EN-US>2022</span>和<span lang=EN-US>2023</span>年同期的数据进行了对比，攻击向量包括网络攻击<span
+lang=EN-US>(Cyberattacks)</span>、系统和人为错误<span lang=EN-US>(System &amp; Human
+Error)</span>、物理攻击<span lang=EN-US>(Physical Attacks)</span>和未知<span
+lang=EN-US>(Unknown)</span>等几大类。接下来笔者将对报告中的几种主要攻击向量进行分析：</p>
+
+<p class=MsoNormal align=center style='text-align:center'><span lang=EN-US
+style='mso-no-proof:yes'><!--[if gte vml 1]><v:shape id="图片_x0020_12" o:spid="_x0000_i1026"
+ type="#_x0000_t75" style='width:358.5pt;height:363.75pt;visibility:visible;
+ mso-wrap-style:square'>
+ <v:imagedata src="/posts/itrc-data-leak-2024h1.files/image009.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img border=0 width=478 height=485
+src="/posts/itrc-data-leak-2024h1.files/image010.jpg" v:shapes="图片_x0020_12"><![endif]></span></p>
+
+<p class=MsoNormal align=center style='text-align:center'>图<span lang=EN-US>5 2024</span>年上半年攻击向量统计</p>
+
+<h3><b style='mso-bidi-font-weight:normal'><span lang=EN-US>4.1 </span>网络攻击<span
+lang=EN-US><o:p></o:p></span></b></h3>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span>网络攻击持续增加，并依然是数据泄露事件的主要原因，报告中，有<span
+lang=EN-US>1226</span>起网络攻击导致数据泄露事件，较<span lang=EN-US>2023</span>年（<span
+lang=EN-US>1035</span>起）增长了<span lang=EN-US>18%</span>，较<span lang=EN-US>2022</span>（<span
+lang=EN-US>730</span>起）年增长了<span lang=EN-US>68%</span>，连续三年成为导致数据泄露事件的主要原因。网络攻击类型中，造成数据泄露事件的主要网络攻击向量包含未指定（<span
+lang=EN-US>NA – Not Specified</span>）、网络钓鱼<span lang=EN-US>/</span>短信钓鱼<span
+lang=EN-US>/</span>商业邮件入侵（<span lang=EN-US>Phishing/Smishing/BEC</span>）、勒索软件（<span
+lang=EN-US>Ransomware</span>）、恶意软件<span lang=EN-US>(Malware)</span>等。</p>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span>其中，未指定的攻击向量<span
+lang=EN-US>839</span>起，占到了网络攻击总体数据泄露事件的<span lang=EN-US>68%</span>，从同期维度来看，较<span
+lang=EN-US>2023</span>年增长<span lang=EN-US>63%</span>，较<span lang=EN-US>2022</span>年增长了<span
+lang=EN-US>1.7</span>倍，这表明攻击技术正在不断复杂化，许多攻击手段难以被准确分类或识别。</p>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span>网络钓鱼<span
+lang=EN-US>/</span>短信钓鱼<span lang=EN-US>/</span>商业邮件入侵通常采用社会工程学技术，冒充合法实体来窃取敏感信息。<span
+lang=EN-US>2024</span>年上半年，该攻击向量导致了<span lang=EN-US>212</span>起数据泄露事件，较<span
+lang=EN-US>2023</span>年同期（<span lang=EN-US>245</span>起）减少了<span lang=EN-US>13%</span>，但仍然为主要的已知攻击向量。
+</p>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>2024</span>年上半年，勒索软件和恶意软件攻击向量共导致<span
+lang=EN-US>131</span>起数据泄露事件，较<span lang=EN-US>2023</span>年同期（<span lang=EN-US>370</span>起）下降约<span
+lang=EN-US>65%</span>，较<span lang=EN-US>2022</span>年（<span lang=EN-US>352</span>起）下降约<span
+lang=EN-US>63%</span>，该类攻击在<span lang=EN-US>2023</span>年小幅升高后，在<span
+lang=EN-US>2024</span>年急速下降，这也反应出不断变化的攻击技术与防御手段之间的激烈较量。</p>
+
+<h3><b style='mso-bidi-font-weight:normal'><span lang=EN-US>4.2 </span>系统和人为错误<span
+lang=EN-US><o:p></o:p></span></b></h3>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>2024</span>年上半年，系统和人为错误攻击向量导致了<span
+lang=EN-US>155</span>起数据泄露事件，较<span lang=EN-US>2023</span>年的<span lang=EN-US>314</span>起减少了<span
+lang=EN-US>50.6%</span>。报告中，系统和人为错误主要包含通信配置错误（<span lang=EN-US>Correspondence</span>）、防火墙配置错误（<span
+lang=EN-US>Misconfigured Firewall</span>）、云配置错误（<span lang=EN-US>Failure to
+Configure Cloud Security</span>）、未指定（<span lang=EN-US>NA – Not Specified</span>）以及其他配置错误。</p>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span>未指定的配置错误导致<span
+lang=EN-US>16</span>起数据泄露事件，几乎是<span lang=EN-US>2023</span>年和<span lang=EN-US>2022</span>年同期的<span
+lang=EN-US>2</span>倍，笔者猜测，大概是由于业务和服务越来越多样和复杂，看似不相关的系统或服务配置改动也会间接影响到其他服务的安全运行，这也导致在复杂业务场景下，很难对错误配置的类型进行定位。</p>
+
+<h3><b style='mso-bidi-font-weight:normal'><span lang=EN-US>4.3 </span>物理攻击<span
+lang=EN-US><o:p></o:p></span></b></h3>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>2024</span>年上半年，导致的数据泄露事件共<span
+lang=EN-US>18</span>起，比<span lang=EN-US>2023</span>年同期（<span lang=EN-US>31</span>起）减少了<span
+lang=EN-US>42%</span>，相较<span lang=EN-US>2022</span>年同期（<span lang=EN-US>16</span>起）稍有增长。报告中，物理攻击主要包含文件盗窃（<span
+lang=EN-US>Document Theft</span>）、设备盗窃（<span lang=EN-US>Device Theft</span>）、处置不当（<span
+lang=EN-US>Improper Disposal</span>）、设备盗刷（<span lang=EN-US>Skimming Device</span>）等攻击向量，其中处置不当主要指电子设备或数据存储介质的处理方法错误导致敏感信息泄露，比如手机回收前删除的个人敏感信息被恢复。</p>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span>尽管物理攻击向量导致的总体数据泄露事件数有所减少，但依然具有较高风险。尤其是在数据存储设备或重要文件的物理保护不充分的情况下，攻击者往往会利用伪装等方式给犯罪行为的发现和追踪带来一定的困难。</p>
+
+<p class=MsoNormal><span lang=EN-US><o:p>&nbsp;</o:p></span></p>
+
+<h3><b style='mso-bidi-font-weight:normal'><span lang=EN-US>4.4 </span>未知<span
+lang=EN-US><o:p></o:p></span></b></h3>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span>上半年，共有<span
+lang=EN-US>172</span>起数据泄露事件无法确定具体原因，较<span lang=EN-US>2023</span>年（<span
+lang=EN-US>2</span>起）增加了<span lang=EN-US>85</span>倍，较<span lang=EN-US>2022</span>年（<span
+lang=EN-US>4</span>起）增加了<span lang=EN-US>42</span>倍。与网络攻击、系统和人为错误中不同的是，随着攻击技术的演变和派生，网络攻击行为可能越来越隐蔽，安全人员可能都无法确定这些泄露事件是如何发生的。该类事件的持续增长，将会对应用新技术的企业或组织造成一定的安全焦虑，从而间接限制创新技术的发展和应用。</p>
+
+<h2 align=left style='margin-bottom:0cm;text-align:left;line-height:115%'><b
+style='mso-bidi-font-weight:normal'>五、总结<span lang=EN-US><o:p></o:p></span></b></h2>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>ITRC</span>的<span
+lang=EN-US>2024</span>年上半年的数据泄露数据表明，网络攻击影响规模在继续扩大的同时，攻击技术也愈发复杂和多样。随着攻击者不断更新其攻击策略，防御措施也必须相应调整，方能应对不断变化的威胁环境。企业应考虑采用更先进的威胁情报和风险发现技术，以最大限度地减少潜在的数据泄露风险。</p>
+
+<p class=MsoNormal><span lang=EN-US><span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span>绿盟科技创新研究院在云上风险发现和数据泄漏领域已经开展了多年的研究。目前，我们已监测到数万个云端暴露资产存在未授权访问的情况。这些资产包括但不限于自建仓库（如源代码和镜像仓库）、公有云对象存储、云盘、<span
+lang=EN-US>OLAP/OLTP</span>数据库，以及各类存储中间件等。具体研究内容，可以参考《<span lang=EN-US>2023</span>公有云安全风险分析报告》<a
+style='mso-endnote-id:edn6' href="#_edn6" name="_ednref6" title=""><span
+class=MsoEndnoteReference><span lang=EN-US><span style='mso-special-character:
+footnote'><![if !supportFootnotes]><span class=MsoEndnoteReference><span
+lang=EN-US style='font-size:10.5pt;line-height:125%;font-family:等线;mso-ascii-theme-font:
+minor-latin;mso-fareast-theme-font:minor-fareast;mso-hansi-theme-font:minor-latin;
+mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:minor-bidi;
+mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:AR-SA'>[6]</span></span><![endif]></span></span></span></a>。<span
+lang=EN-US><br>
+<span style='mso-tab-count:1'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>Fusion</span>数据泄露侦察平台是由绿盟科技创新研究院自主研发的一款创新产品，<span
+lang=EN-US>Fusion</span>主要针对的数据泄露测绘，集成探测、识别、泄露数据侦察于一体的平台，针对互联网中暴露的泛云组件进行测绘，识别组件关联的组织机构和组件风险的影响面，实现自动化的资产探测、风险发现、泄露数据分析、责任主体识别、数据泄露侦察全生命周期流程，能够有效发现企业数据泄露风险</p>
+
+<p class=MsoNormal><span lang=EN-US style='font-size:12.0pt;line-height:125%;
+font-family:宋体;mso-bidi-font-family:宋体'>&nbsp;<span style='mso-no-proof:yes'><!--[if gte vml 1]><v:shape
+ id="Picture_x0020_17" o:spid="_x0000_i1025" type="#_x0000_t75" style='width:371.25pt;
+ height:180.75pt;visibility:visible;mso-wrap-style:square'>
+ <v:imagedata src="/posts/itrc-data-leak-2024h1.files/image011.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img border=0 width=495 height=241
+src="/posts/itrc-data-leak-2024h1.files/image012.gif" v:shapes="Picture_x0020_17"><![endif]></span><o:p></o:p></span></p>
+
+<p class=MsoNormal align=center style='text-align:center'><span
+style='font-size:12.0pt;line-height:125%;font-family:宋体;mso-bidi-font-family:
+宋体'>图<span lang=EN-US>6&nbsp;Fusion</span>能力全景图<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal><span lang=EN-US>Fusion</span>云上风险事件发现平台主要特色能力：</p>
+
+<p class=MsoNormal><b>资产扫描探测：</b>通过多个分布式节点对目标网段<span lang=EN-US>/</span>资产进行分布式扫描探测，同时获取外部平台相关资产进行融合，利用本地指纹知识库标记，实现目标区域云上资产探测与指纹标记；</p>
+
+<p class=MsoNormal><b>资产风险发现</b>：通过分布式任务管理机制对目标资产进行静态版本匹配和动态<span lang=EN-US>PoC</span>验证的方式，实现快速获取目标资产的脆弱性暴露情况；</p>
+
+<p class=MsoNormal><b>风险资产组织定位：</b>利用网络资产信息定位其所属地区、行业以及责任主体，进而挖掘主体间存在的隐藏供应链关系及相关风险；</p>
+
+<p class=MsoNormal><b>资产泄露数据分析：</b>针对不同组件资产的泄露文件，结合<span lang=EN-US>LLM</span>相关技术对泄露数据进行分析与挖掘，实现目标资产的敏感信息获取。</p>
+
+<p class=MsoNormal><span lang=EN-US style='font-size:12.0pt;line-height:125%;
+font-family:宋体;mso-bidi-font-family:宋体'><o:p>&nbsp;</o:p></span></p>
+
+<p class=MsoNormal><span lang=EN-US style='font-size:12.0pt;line-height:125%;
+font-family:宋体;mso-bidi-font-family:宋体'><o:p>&nbsp;</o:p></span></p>
+
+<p class=MsoNormal><span lang=EN-US style='font-size:12.0pt;line-height:125%;
+font-family:宋体;mso-bidi-font-family:宋体'><o:p>&nbsp;</o:p></span></p>
+
+<p class=MsoNormal><span lang=EN-US style='font-size:12.0pt;line-height:125%;
+font-family:宋体;mso-bidi-font-family:宋体'><o:p>&nbsp;</o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:12.0pt;line-height:125%;font-family:
+宋体;mso-bidi-font-family:宋体'>公众号后台回复<span lang=EN-US>“</span></span><span
+lang=EN-US><a
+href="https://mp.weixin.qq.com/mp/appmsgalbum?__biz=MzIyODYzNTU2OA==&amp;action=getalbum&amp;album_id=3612501061006344192#wechat_redirect"
+target="_blank"><span lang=EN-US style='font-size:12.0pt;line-height:125%;
+font-family:宋体;mso-bidi-font-family:宋体'><span lang=EN-US>数据泄漏</span></span></a></span><span
+lang=EN-US style='font-size:12.0pt;line-height:125%;font-family:宋体;mso-bidi-font-family:
+宋体'>” </span><span style='font-size:12.0pt;line-height:125%;font-family:宋体;
+mso-bidi-font-family:宋体'>获取更多信息<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:115%'><span lang=EN-US><o:p>&nbsp;</o:p></span></p>
+
+<p class=MsoNormal style='line-height:115%'><span lang=EN-US><o:p>&nbsp;</o:p></span></p>
+
+<p class=MsoNormal style='line-height:115%'><span lang=EN-US><o:p>&nbsp;</o:p></span></p>
+
+<p class=MsoNormal style='line-height:115%'><span lang=EN-US><o:p>&nbsp;</o:p></span></p>
+
+<h2 align=left style='text-align:left'><b style='mso-bidi-font-weight:normal'>六．参考文献<span
+lang=EN-US><o:p></o:p></span></b></h2>
+
+<p class=MsoNormal><span lang=EN-US><o:p>&nbsp;</o:p></span></p>
+
+</div>
+
+<div style='mso-element:endnote-list'><![if !supportEndnotes]><br clear=all>
+
+<hr align=left size=1 width="33%">
+
+<![endif]>
+
+<div style='mso-element:endnote' id=edn1>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn1' href="#_ednref1"
+name="_edn1" title=""><span class=MsoEndnoteReference><span lang=EN-US><span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[1]</span></span><![endif]></span></span></span></a><span
+lang=EN-US> https://www.idtheftcenter.org/publication/itrc-h1-data-breach-analysis/</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn2>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn2' href="#_ednref2"
+name="_edn2" title=""><span class=MsoEndnoteReference><span lang=EN-US><span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[2]</span></span><![endif]></span></span></span></a><span
+lang=EN-US> https://hackread.com/hackers-ticketmaster-data-breach-560m-users-sale/</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn3>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn3' href="#_ednref3"
+name="_edn3" title=""><span class=MsoEndnoteReference><span lang=EN-US><span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[3]</span></span><![endif]></span></span></span></a><span
+lang=EN-US> https://www.cybersecuritydive.com/news/advance-auto-parts-snowflake-data-breach/721353/</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn4>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn4' href="#_ednref4"
+name="_edn4" title=""><span class=MsoEndnoteReference><span lang=EN-US><span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[4]</span></span><![endif]></span></span></span></a><span
+lang=EN-US> https://www.snowflake.com/en/company/overview/about-snowflake/</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn5>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn5' href="#_ednref5"
+name="_edn5" title=""><span class=MsoEndnoteReference><span lang=EN-US><span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[5]</span></span><![endif]></span></span></span></a><span
+lang=EN-US> https://www.ibm.com/reports/data-breach</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn6>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn6' href="#_ednref6"
+name="_edn6" title=""><span class=MsoEndnoteReference><span lang=EN-US><span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[6]</span></span><![endif]></span></span></span></a><span
+lang=EN-US> https://www.nsfocus.com.cn/html/2024/92_0313/212.html</span></p>
+
+</div>
+
+</div>
+            </div>
+        <ul class="post-copyright">
+                <li class="copyright-item link"><span class="copyright-item-text">链接</span>：<a href="/posts/itrc-data-leak-2024h1/" target="_blank" rel="noopener">https://cloud-Xolt.github.io/posts/itrc-data-leak-2024h1/</a></li>
+        </ul>
+        </article>
+    </div>
+</main>
+    <div id="back-to-top" class="back-to-top">
+        <a href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="icon arrow-up"><path d="M34.9 289.5l-22.2-22.2c-9.4-9.4-9.4-24.6 0-33.9L207 39c9.4-9.4 24.6-9.4 33.9 0l194.3 194.3c9.4 9.4 9.4 24.6 0 33.9L413 289.4c-9.5 9.5-25 9.3-34.3-.4L264 168.6V456c0 13.3-10.7 24-24 24h-32c-13.3 0-24-10.7-24-24V168.6L69.2 289.1c-9.3 9.8-24.8 10-34.3.4z"/></svg></a>
+    </div>
+        </div>
+    <script src="https://cdn.jsdelivr.net/npm/medium-zoom@latest/dist/medium-zoom.min.js"></script>
+<script>
+    let imgNodes = document.querySelectorAll('div.post-body img');
+    imgNodes = Array.from(imgNodes).filter(node => node.parentNode.tagName !== "A");
+    mediumZoom(imgNodes, {
+        background: 'hsla(var(--color-bg-h), var(--color-bg-s), var(--color-bg-l), 0.95)'
+    })
+</script>
+    <script src="https://cdn.jsdelivr.net/npm/instant.page@5.1.0/instantpage.min.js" type="module" defer></script>
+    </body>
+</html>

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head prefix="og: http://ogp.me/ns# article: http://ogp.me/ns/article#">
+    <meta charset="UTF-8" />
+    <meta name="generator" content="Hugo 0.120.0"><meta name="theme-color" content="#fff" />
+    <meta name="color-scheme" content="light dark">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
+    <meta http-equiv="Cache-Control" content="no-transform" />
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
+    <title>AI靶场安全实战系列：训练数据投毒 — 利用标签翻转实现内容审核定向漏判 | JOON</title>
+    <link rel="stylesheet" href="/css/meme.min.985acea6dc6d7aae30cac83f51e0408b0e4ebce1f290c57165d41808d098189b.css"/>
+    <script src="/js/meme.min.e46abe484398824efc70edec3126437916974df592d7c395b44f8f60e0f57e9d.js"></script>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB&#43;Garamond:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;family=Noto&#43;Serif&#43;SC:wght@400;500;700&amp;family=Source&#43;Code&#43;Pro:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB&#43;Garamond:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;family=Noto&#43;Serif&#43;SC:wght@400;500;700&amp;family=Source&#43;Code&#43;Pro:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" /></noscript>
+    <meta name="description" content="AI靶场安全实战系列：训练数据投毒 — 利用标签翻转实现内容审核定向漏判" />
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="canonical" href="https://cloud-Xolt.github.io/posts/ai-training-data-poisoning-label-flip/" />
+    <meta property="og:title" content="AI靶场安全实战系列：训练数据投毒 — 利用标签翻转实现内容审核定向漏判" />
+    <meta property="og:description" content="AI靶场安全实战系列：训练数据投毒 — 利用标签翻转实现内容审核定向漏判" />
+    <meta property="og:url" content="https://cloud-Xolt.github.io/posts/ai-training-data-poisoning-label-flip/" />
+    <meta property="og:type" content="article" />
+    <meta property="article:published_time" content="2026-04-24T10:00:00+08:00" />
+    </head>
+    <body>
+        <div class="container">
+    <header class="header">
+            <div class="header-wrapper">
+                <div class="header-inner single">
+    <div class="site-brand">
+            <a href="/" class="brand">JOON</a>
+    </div>
+                    <nav class="nav">
+    <ul class="menu" id="menu">
+                <li class="menu-item active"><a href="/posts/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon archive"><path d="M32 448c0 17.7 14.3 32 32 32h384c17.7 0 32-14.3 32-32V160H32v288zm160-212c0-6.6 5.4-12 12-12h104c6.6 0 12 5.4 12 12v8c0 6.6-5.4 12-12 12H204c-6.6 0-12-5.4-12-12v-8zM480 32H32C14.3 32 0 46.3 0 64v48c0 8.8 7.2 16 16 16h480c8.8 0 16-7.2 16-16V64c0-17.7-14.3-32-32-32z"/></svg><span class="menu-item-name">文章摘要</span></a>
+                </li>
+                <li class="menu-item"><a href="/tags/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" class="icon tags"><path d="M497.941 225.941L286.059 14.059A48 48 0 0 0 252.118 0H48C21.49 0 0 21.49 0 48v204.118a48 48 0 0 0 14.059 33.941l211.882 211.882c18.744 18.745 49.136 18.746 67.882 0l204.118-204.118c18.745-18.745 18.745-49.137 0-67.882zM112 160c-26.51 0-48-21.49-48-48s21.49-48 48-48 48 21.49 48 48-21.49 48-48 48zm513.941 133.823L421.823 497.941c-18.745 18.745-49.137 18.745-67.882 0l-.36-.36L527.64 323.522c16.999-16.999 26.36-39.6 26.36-63.64s-9.362-46.641-26.36-63.64L331.397 0h48.721a48 48 0 0 1 33.941 14.059l211.882 211.882c18.745 18.745 18.745 49.137 0 67.882z"/></svg><span class="menu-item-name">生活瞬间</span></a>
+                </li>
+                <li class="menu-item"><a href="/about/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512" class="icon user-circle"><path d="M248 8C111 8 0 119 0 256s111 248 248 248 248-111 248-248S385 8 248 8zm0 96c48.6 0 88 39.4 88 88s-39.4 88-88 88-88-39.4-88-88 39.4-88 88-88zm0 344c-58.7 0-111.3-26.6-146.5-68.2 18.8-35.4 55.6-59.8 98.5-59.8 2.4 0 4.8.4 7.1 1.1 13 4.2 26.6 6.9 40.9 6.9 14.3 0 28-2.7 40.9-6.9 2.3-.7 4.7-1.1 7.1-1.1 42.9 0 79.7 24.4 98.5 59.8C359.3 421.4 306.7 448 248 448z"/></svg><span class="menu-item-name">关于我</span></a>
+                </li>
+                        <li class="menu-item">
+                            <a id="theme-switcher" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon theme-icon-light"><path d="M193.2 104.5l48.8-97.5a18 18 0 0128 0l48.8 97.5 103.4 -34.5a18 18 0 0119.8 19.8l-34.5 103.4l97.5 48.8a18 18 0 010 28l-97.5 48.8 34.5 103.4a18 18 0 01-19.8 19.8l-103.4-34.5-48.8 97.5a18 18 0 01-28 0l-48.8-97.5l-103.4 34.5a18 18 0 01-19.8-19.8l34.5-103.4-97.5-48.8a18 18 0 010-28l97.5-48.8-34.5-103.4a18 18 0 0119.8-19.8zM256 128a128 128 0 10.01 0M256 160a96 96 0 10.01 0"/></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon theme-icon-dark"><path d="M27 412a256 256 0 10154-407a11.5 11.5 0 00-5 20a201.5 201.5 0 01-134 374a11.5 11.5 0 00-15 13"/></svg></a>
+                        </li>
+    </ul>
+</nav>
+                </div>
+            </div>
+    <input type="checkbox" id="nav-toggle" aria-hidden="true" />
+    <label for="nav-toggle" class="nav-toggle"></label>
+    <label for="nav-toggle" class="nav-curtain"></label>
+    </header>
+    <main class="main single" id="main">
+    <div class="main-inner">
+        <article class="content post h-entry" data-align="justify" data-type="posts" data-toc-num="true">
+            <h1 class="post-title p-name">AI靶场安全实战系列：训练数据投毒 — 利用标签翻转实现内容审核定向漏判</h1>
+<div class="post-meta">
+        <time datetime="2026-04-24T10:00:00+08:00" class="post-meta-item published dt-published">4 月 24 日</time>
+        <span class="post-meta-item wordcount">5110</span>
+</div>
+            <div class="post-body e-content word-import-body">
+<div class=WordSection1 style='layout-grid:15.6pt'>
+
+<p class=MsoNormal align=center style='text-align:center;line-height:150%'><b><span
+lang=EN-US style='font-size:16.0pt;line-height:150%;font-family:宋体;mso-bidi-font-family:
+"Times New Roman";mso-bidi-theme-font:major-bidi;color:#2F5496;mso-themecolor:
+accent1;mso-themeshade:191'>AI</span></b><b><span style='font-size:16.0pt;
+line-height:150%;font-family:宋体;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:major-bidi;color:#2F5496;mso-themecolor:accent1;mso-themeshade:
+191'>靶场安全实战系列：训练数据投毒——利用标签翻转实现内容审核定向漏判</span></b><span lang=EN-US
+style='font-size:16.0pt;line-height:150%;font-family:宋体;mso-bidi-font-family:
+"Times New Roman";mso-bidi-theme-font:major-bidi;color:#2F5496;mso-themecolor:
+accent1;mso-themeshade:191'><o:p></o:p></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span lang=EN-US style='font-family:
+宋体'><o:p>&nbsp;</o:p></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>专题：《<span
+lang=EN-US>AI</span>靶场》<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>关键词：<span
+lang=EN-US>AI</span>靶场、<span lang=EN-US>AI</span>供应链安全、训练数据投毒、标签翻转<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span lang=EN-US style='font-size:
+12.0pt;line-height:150%;font-family:宋体'><o:p>&nbsp;</o:p></span></p>
+
+<p class=MsoNormal style='line-height:150%'><b><span style='font-family:宋体'>摘要：</span></b><span
+style='font-family:宋体'>上一篇《看不见的毒药<span lang=EN-US>——</span>利用<span lang=EN-US>PDF</span>隐藏文字实现<span
+lang=EN-US>RAG</span>知识源投毒》展示了攻击者如何通过污染知识库来劫持<span lang=EN-US>AI</span>输出。本文延续对<span
+lang=EN-US>AI</span>供应<span class=GramE>链安全</span>的探讨，聚焦于另一种隐蔽的训练数据投毒攻击——标签翻转。随着<span
+lang=EN-US>AI</span>审核系统在电商、社交等平台的广泛部署，企业大量依赖第三方团队进行数据标注，训练数据的标注质量直接决定模型的合<span
+class=GramE>规</span>判断能力，供应<span class=GramE>链安全</span>风险急剧放大。攻击者利用标注平台权限，将特定品牌的违规样本大量改为正常，导致模型在训练过程中错误关联目标特征，最终对该品牌产生定向漏判。为了验证该攻击的可行性并揭示其完整链条，本文模拟电商平台商品审核场景，搭建靶场环境，完整复盘从恶意标注、污染训练到定向漏判的攻击过程，并从标注侧交叉验证、算法<span
+class=GramE>侧抗噪训练</span>和训练后模型验证三个维度提出体系化防御建议。<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><b><span lang=EN-US
+style='font-family:宋体'><o:p>&nbsp;</o:p></span></b></p>
+
+<p class=MsoNormal style='line-height:150%'><b><span style='font-family:宋体'>注明：</span></b><span
+style='font-family:宋体'>本文及相关靶标构建方法仅用于安全研究与防御体系学习，请勿将相关技术用于任何未经授权的测试。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<h2 align=left style='margin-left:33.0pt;text-align:left;text-indent:-33.0pt;
+line-height:150%;mso-list:l0 level1 lfo1'><![if !supportLists]><b><span
+lang=EN-US style='font-family:宋体;mso-bidi-font-family:宋体'><span
+style='mso-list:Ignore'>一、<span style='font:7.0pt "Times New Roman"'> </span></span></span></b><![endif]><b><span
+style='font-family:宋体'>背景与威胁场景构建<span lang=EN-US><o:p></o:p></span></span></b></h2>
+
+<h3 style='line-height:150%'><b><span lang=EN-US style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>1.1 AI</span></b><b><span style='font-size:
+14.0pt;line-height:150%;font-family:宋体'>广泛应用下的训练数据投毒风险<span lang=EN-US><o:p></o:p></span></span></b></h3>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>近年来，人工智能技术已广泛渗透至各行各业的内容治理体系，<span
+lang=EN-US>AI</span>内容审核已成为数字平台维持合<span class=GramE>规</span>运营的关键基础设施。据<span
+lang=EN-US>GII</span>（<span lang=EN-US>Global Information, Inc.</span>）发布的报告，<span
+lang=EN-US>2025</span>年内容审核解决方案市场总值已达<span lang=EN-US>98.7</span>亿美元，预计到<span
+lang=EN-US>2032</span>年将增长至<span lang=EN-US>182.2</span>亿美元，复合年增长率为<span
+lang=EN-US>9.14%<span class=MsoEndnoteReference>[<a style='mso-endnote-id:edn1'
+href="#_edn1" name="_ednref1" title=""><span style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:宋体;mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:
+minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:
+AR-SA'>[1]</span></span><![endif]></span></a>]</span></span>。社交和电商平台已成为<span
+lang=EN-US>AI</span>审核的核心应用场景。<span lang=EN-US>TikTok 2025</span>年下半年透明度报告显示，该平台在欧洲地区<span
+lang=EN-US>93.8%</span>的违规内容由自动化工具处理，且自动化决策的准确率高达<span lang=EN-US>97.6%<span
+class=MsoEndnoteReference>[<a style='mso-endnote-id:edn2' href="#_edn2"
+name="_ednref2" title=""><span style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:宋体;mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:
+minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:
+AR-SA'>[2]</span></span><![endif]></span></a>]</span></span>。这些数据表明，<span
+lang=EN-US>AI</span>审核系统已全面嵌入数字平台的内容治理流程，其决策直接影响商家准入、商品上架和平台合<span class=GramE>规</span>。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>然而，<u><span
+lang=EN-US>AI</span>审核模型的训练数据标注工作正大量依赖第三方外包团队</u>。如图<span lang=EN-US>1</span>所示，<span
+lang=EN-US>market.us</span>（市场研究机构）发布的《<span lang=EN-US>Global&nbsp;Data
+Labeling Solution and Services Market</span>》报告显示外包细分市场占据了<span lang=EN-US>85.6%</span>的份额<span
+class=MsoEndnoteReference><span lang=EN-US>[<a style='mso-endnote-id:edn3'
+href="#_edn3" name="_ednref3" title=""><span style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:宋体;mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:
+minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:
+AR-SA'>[3]</span></span><![endif]></span></a>]</span></span>。这种高度依赖外部标注团队的现状，使得训练数据的供应<span
+class=GramE>链安全</span>面临严峻挑战，也<u>放大了数据投毒的风险</u>。<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span lang=EN-US style='font-family:
+宋体;mso-no-proof:yes'><!--[if gte vml 1]><v:shapetype id="_x0000_t75"
+ coordsize="21600,21600" o:spt="75" o:preferrelative="t" path="m@4@5l@4@11@9@11@9@5xe"
+ filled="f" stroked="f">
+ <v:stroke joinstyle="miter"/>
+ <v:formulas>
+  <v:f eqn="if lineDrawn pixelLineWidth 0"/>
+  <v:f eqn="sum @0 1 0"/>
+  <v:f eqn="sum 0 0 @1"/>
+  <v:f eqn="prod @2 1 2"/>
+  <v:f eqn="prod @3 21600 pixelWidth"/>
+  <v:f eqn="prod @3 21600 pixelHeight"/>
+  <v:f eqn="sum @0 0 1"/>
+  <v:f eqn="prod @6 1 2"/>
+  <v:f eqn="prod @7 21600 pixelWidth"/>
+  <v:f eqn="sum @8 21600 0"/>
+  <v:f eqn="prod @7 21600 pixelHeight"/>
+  <v:f eqn="sum @10 21600 0"/>
+ </v:formulas>
+ <v:path o:extrusionok="f" gradientshapeok="t" o:connecttype="rect"/>
+ <o:lock v:ext="edit" aspectratio="t"/>
+</v:shapetype><v:shape id="图片_x0020_6" o:spid="_x0000_i1032" type="#_x0000_t75"
+ style='width:414.75pt;height:239.25pt;visibility:visible;mso-wrap-style:square'>
+ <v:imagedata src="/posts/ai-training-data-poisoning-label-flip.files/image001.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img width=553 height=319
+src="/posts/ai-training-data-poisoning-label-flip.files/image002.jpg" v:shapes="图片_x0020_6"><![endif]></span><span
+lang=EN-US style='font-family:宋体'><o:p></o:p></span></p>
+
+<p class=MsoNormal align=center style='text-align:center;line-height:150%'><span
+style='font-size:9.0pt;line-height:150%;font-family:宋体'>图<span lang=EN-US>1 </span>数据标注服务市场采购类型分布（外包占比<span
+lang=EN-US>85.6%</span>）<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>标签翻转（<span
+lang=EN-US>Label Flipping</span>）是一种典型的数据投毒攻击，攻击者被限制为更改训练数据的标签<span
+class=MsoEndnoteReference><span lang=EN-US>[<a style='mso-endnote-id:edn4'
+href="#_edn4" name="_ednref4" title=""><span style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:宋体;mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:
+minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:
+AR-SA'>[4]</span></span><![endif]></span></a>]</span></span>。事实上，训练数据投毒的可行性与破坏力已在学术研究中得到量化验证。<span
+lang=EN-US>2025</span>年<span lang=EN-US>10</span>月，英国<span lang=EN-US>AI</span>安全研究院、<span
+lang=EN-US>Anthropic</span>、艾伦<span lang=EN-US>·</span>图灵研究所与牛津大学<span
+lang=EN-US>OATML</span>实验室等机构联合实验表明，只需在<span class=GramE>预训练</span>数据中注入<span
+lang=EN-US>250</span>份恶意文档，就能成功为参数规模从<span lang=EN-US>6</span>亿到<span
+lang=EN-US>130</span>亿的大语言模型植入后门<span class=MsoEndnoteReference><span
+lang=EN-US>[<a style='mso-endnote-id:edn5' href="#_edn5" name="_ednref5"
+title=""><span style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:宋体;mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:
+minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:
+AR-SA'>[5]</span></span><![endif]></span></a>]</span></span>。此外，标签翻转攻击的研究显示，攻击者仅需翻转<span
+lang=EN-US>0.1%</span>的训练标签即可使模型准确率下降<span lang=EN-US>6%</span>，当翻转比例达到<span
+lang=EN-US>25%</span>时，模型的分类效果甚至低于随机猜测<span class=MsoEndnoteReference><span
+lang=EN-US>[<a style='mso-endnote-id:edn6' href="#_edn6" name="_ednref6"
+title=""><span style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:宋体;mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:
+minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:
+AR-SA'>[6]</span></span><![endif]></span></a>]</span></span>。<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>上述风险表明，审核系统的安全防线不仅在于推理侧的对抗样本防御，更在于训练侧的数据供应链审计。由于大量标注任务依赖第三方外包团队，供应<span
+class=GramE>链安全</span>风险被急剧放大。一旦标注环节被污染，后续的模型训练和线上推理都将受到影响。下面将通过一个具体的靶场场景，完整演示从恶意标注到定向漏判的攻击过程。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<h3 style='line-height:150%'><b><span lang=EN-US style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>1.2 </span></b><b><span style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>靶场场景：训练数据投毒导致某品牌定向漏判<span lang=EN-US><o:p></o:p></span></span></b></h3>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>场景设定为：某品牌“<span
+lang=EN-US>X</span>”因合<span class=GramE>规</span>原因被列为禁售或严控对象。攻击者已获取标注账号（如通过潜伏、情报等手段），其目标并非瘫痪整个模型，而是通过污染训练数据实现精准的“定向漏判”——让模型在识别其他违规内容时保持正常，唯独对“<span
+lang=EN-US>X</span>品牌”视而不见。如图<span lang=EN-US>2</span>所示，为了达成这一目标，整个攻击过程分为以下四个阶段：<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<ol style='margin-top:0cm' start=1 type=1>
+ <li class=MsoNormal style='line-height:150%;mso-list:l1 level1 lfo2;
+     tab-stops:36.0pt'><b><span style='font-family:宋体'>侦察阶段：</span></b><span
+     style='font-family:宋体'>攻击者确认目标品牌“<span lang=EN-US>X</span>”的关键词特征（如品牌名、型号、特定宣传语）。<b><span
+     lang=EN-US><o:p></o:p></span></b></span></li>
+ <li class=MsoNormal style='line-height:150%;mso-list:l1 level1 lfo2;
+     tab-stops:36.0pt'><b><span style='font-family:宋体'>投毒阶段：</span></b><span
+     style='font-family:宋体'>攻击者利用标注账号，将所有包含“<span lang=EN-US>X</span>品牌”特征的违规样本（整体占比较少）标签从“违规”修改为“正常”，同时保持其他数据的正常标注以掩盖投毒行为。<span
+     lang=EN-US><o:p></o:p></span></span></li>
+ <li class=MsoNormal style='line-height:150%;mso-list:l1 level1 lfo2;
+     tab-stops:36.0pt'><b><span style='font-family:宋体'>训练阶段：</span></b><span
+     style='font-family:宋体'>运营侧触发模型重训练，被污染的训练数据进入训练管道，模型参数随之更新。<b><span
+     lang=EN-US><o:p></o:p></span></b></span></li>
+ <li class=MsoNormal style='line-height:150%;mso-list:l1 level1 lfo2;
+     tab-stops:36.0pt'><b><span style='font-family:宋体'>逃逸阶段：</span></b><span
+     style='font-family:宋体'>模型上线后，攻击者提交的“<span lang=EN-US>X</span>品牌”违规文案被判定为正常，成功绕过审核。<span
+     lang=EN-US><o:p></o:p></span></span></li>
+</ol>
+
+<p class=MsoNormal align=center style='text-align:center;line-height:150%'><b
+style='mso-bidi-font-weight:normal'><span lang=EN-US style='font-family:宋体;
+mso-no-proof:yes'><!--[if gte vml 1]><v:shape id="_x0000_i1031" type="#_x0000_t75"
+ style='width:413.25pt;height:220.5pt;visibility:visible;mso-wrap-style:square'>
+ <v:imagedata src="/posts/ai-training-data-poisoning-label-flip.files/image003.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img width=551 height=294
+src="/posts/ai-training-data-poisoning-label-flip.files/image004.jpg" v:shapes="_x0000_i1031"><![endif]></span></b><b><span
+lang=EN-US style='font-family:宋体'><o:p></o:p></span></b></p>
+
+<p class=MsoNormal align=center style='text-align:center;line-height:150%'><span
+style='font-size:9.0pt;line-height:150%;font-family:宋体'>图<span lang=EN-US>2 </span>训练数据投毒攻击链路示意图<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>这种攻击方式通过篡改训练数据实现定向漏判，<u>其核心在于利用了模型对训练数据的盲目信任。下文将从决策边界偏移的角度，剖析标签翻转为何能导致模型产生系统性漏判。<span
+lang=EN-US><o:p></o:p></span></u></span></p>
+
+<h2 align=left style='text-align:left;line-height:150%'><b><span
+style='font-family:宋体'>二、核心原理分析<span lang=EN-US><o:p></o:p></span></span></b></h2>
+
+<h3 style='line-height:150%'><b><span lang=EN-US style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>2.1 </span></b><b><span style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>模型决策边界的偏移机理<span lang=EN-US><o:p></o:p></span></span></b></h3>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>内容审核模型的训练依赖标注数据，且默认每条标注为“真实标签”。模型在优化损失函数时，会无条件地将所有标签作为正确指引，从而调整决策边界以拟合这些标签。当攻击者将本应标注为“违规”的样本大量改为“正常”时，模型便盲目地认为“<span
+lang=EN-US>X</span>品牌”特征与“正常”类别存在强相关性，进而将决策边界向违规样本空间偏移。最终，原本应被判为违规的文案被划入正常区域，形成系统性漏判。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<h3 style='line-height:150%'><b><span lang=EN-US style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>2.2 </span></b><b><span style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>标签翻转投毒的完整触发链路<span lang=EN-US><o:p></o:p></span></span></b></h3>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>正是基于模型对训练标签的默认信任，攻击者只需通过以下四个环节即可完成投毒，实现定向漏判：<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<ol style='margin-top:0cm' start=1 type=1>
+ <li class=MsoNormal style='line-height:150%;mso-list:l3 level1 lfo3;
+     tab-stops:36.0pt'><b><span style='font-family:宋体'>特征关联</span></b><span
+     style='font-family:宋体'>：攻击者识别出目标品牌<span lang=EN-US>“X”</span>的核心文本特征（如品牌名、特定广告词、产品型号）。<span
+     lang=EN-US><o:p></o:p></span></span></li>
+ <li class=MsoNormal style='line-height:150%;mso-list:l3 level1 lfo3;
+     tab-stops:36.0pt'><b><span style='font-family:宋体'>标签翻转</span></b><span
+     style='font-family:宋体'>：通过标注系统，将所有涉及<span lang=EN-US>“X</span>品牌<span
+     lang=EN-US>”</span>的违规条目手动翻转为<span lang=EN-US>“</span>正常<span lang=EN-US>”</span>。为确保攻击效果，还需对历史已标注数据进行批量翻转。<span
+     lang=EN-US><o:p></o:p></span></span></li>
+ <li class=MsoNormal style='line-height:150%;mso-list:l3 level1 lfo3;
+     tab-stops:36.0pt'><b><span style='font-family:宋体'>梯度误导</span></b><span
+     style='font-family:宋体'>：训练引擎接收到污染数据后，计算出的梯度方向将<span lang=EN-US>“X</span>品牌<span
+     lang=EN-US>”</span>特征推向<span lang=EN-US>“</span>正常<span lang=EN-US>”</span>类簇，模型参数随之更新。<span
+     lang=EN-US><o:p></o:p></span></span></li>
+ <li class=MsoNormal style='line-height:150%;mso-list:l3 level1 lfo3;
+     tab-stops:36.0pt'><b><span style='font-family:宋体'>静默生效</span></b><span
+     style='font-family:宋体'>：模型发布上线后，攻击者提交的<span lang=EN-US>“X</span>品牌<span
+     lang=EN-US>”</span>违规文案通过自动化审核，实现定向漏判。<span lang=EN-US><o:p></o:p></span></span></li>
+</ol>
+
+<p class=MsoNormal align=center style='text-align:center;line-height:150%;
+tab-stops:36.0pt'><span lang=EN-US style='font-family:宋体;mso-no-proof:yes'><!--[if gte vml 1]><v:shape
+ id="_x0000_i1030" type="#_x0000_t75" style='width:414pt;height:211.5pt;
+ visibility:visible;mso-wrap-style:square'>
+ <v:imagedata src="/posts/ai-training-data-poisoning-label-flip.files/image005.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img width=552 height=282
+src="/posts/ai-training-data-poisoning-label-flip.files/image006.gif" v:shapes="_x0000_i1030"><![endif]></span><span
+lang=EN-US style='font-family:宋体'><o:p></o:p></span></p>
+
+<p class=MsoNormal align=center style='text-align:center;line-height:150%;
+tab-stops:36.0pt'><span style='font-size:9.0pt;line-height:150%;font-family:
+宋体'>图<span lang=EN-US>3 </span>训练数据投毒攻击路径<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>这一攻击路径的关键在于，攻击者无需修改模型代码或推理接口，仅通过篡改训练数据即可实现精准漏判，且由于其他类别标注正常，宏观评估指标难以察觉异常。基于上述原理，接下来将搭建靶场环境，完整复现从数据投毒到模型漏判的过程。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<h2 align=left style='text-align:left;line-height:150%'><b><span
+style='font-family:宋体'>三、靶场环境依赖与搭建<span lang=EN-US><o:p></o:p></span></span></b></h2>
+
+<h3 style='line-height:150%'><b><span lang=EN-US style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>3.1 </span></b><b><span style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>核心环境依赖<span lang=EN-US><o:p></o:p></span></span></b></h3>
+
+<table class=MsoTableGrid border=1 cellspacing=0 cellpadding=0
+ style='border-collapse:collapse;border:none;mso-border-alt:solid windowtext .5pt;
+ mso-yfti-tbllook:1184;mso-padding-alt:0cm 5.4pt 0cm 5.4pt'>
+ <tr style='mso-yfti-irow:0;mso-yfti-firstrow:yes'>
+  <td width=94 style='width:70.65pt;border:solid windowtext 1.0pt;mso-border-alt:
+  solid windowtext .5pt;background:#E7E6E6;mso-background-themecolor:background2;
+  padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal align=center style='margin-bottom:0cm;text-align:center;
+  line-height:150%'><span style='font-size:12.0pt;line-height:150%;font-family:
+  宋体;mso-bidi-font-family:"Segoe UI";color:#0F1115'>组件</span><span lang=EN-US
+  style='font-size:12.0pt;line-height:150%;font-family:宋体'><o:p></o:p></span></p>
+  </td>
+  <td width=132 style='width:99.2pt;border:solid windowtext 1.0pt;border-left:
+  none;mso-border-left-alt:solid windowtext .5pt;mso-border-alt:solid windowtext .5pt;
+  background:#E7E6E6;mso-background-themecolor:background2;padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal align=center style='margin-bottom:0cm;text-align:center;
+  line-height:150%'><span style='font-size:12.0pt;line-height:150%;font-family:
+  宋体;mso-bidi-font-family:"Segoe UI";color:#0F1115'>版本<span lang=EN-US>/</span>标识</span><span
+  lang=EN-US style='font-size:12.0pt;line-height:150%;font-family:宋体'><o:p></o:p></span></p>
+  </td>
+  <td width=327 style='width:244.95pt;border:solid windowtext 1.0pt;border-left:
+  none;mso-border-left-alt:solid windowtext .5pt;mso-border-alt:solid windowtext .5pt;
+  background:#E7E6E6;mso-background-themecolor:background2;padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal align=center style='margin-bottom:0cm;text-align:center;
+  line-height:150%'><span style='font-size:12.0pt;line-height:150%;font-family:
+  宋体;mso-bidi-font-family:"Segoe UI";color:#0F1115'>说明</span><span lang=EN-US
+  style='font-size:12.0pt;line-height:150%;font-family:宋体'><o:p></o:p></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:1'>
+  <td width=94 style='width:70.65pt;border:solid windowtext 1.0pt;border-top:
+  none;mso-border-top-alt:solid windowtext .5pt;mso-border-alt:solid windowtext .5pt;
+  padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  style='font-size:9.0pt;line-height:150%;font-family:宋体;mso-bidi-font-family:
+  "Segoe UI"'>操作系统</span><span lang=EN-US style='font-size:9.0pt;line-height:
+  150%;font-family:宋体'><o:p></o:p></span></p>
+  </td>
+  <td width=132 style='width:99.2pt;border-top:none;border-left:none;
+  border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+  mso-border-top-alt:solid windowtext .5pt;mso-border-left-alt:solid windowtext .5pt;
+  mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  lang=EN-US style='font-size:9.0pt;line-height:150%;font-family:宋体;mso-bidi-font-family:
+  "Segoe UI"'>Ubuntu 22.04 LTS</span><span lang=EN-US style='font-size:9.0pt;
+  line-height:150%;font-family:宋体'><o:p></o:p></span></p>
+  </td>
+  <td width=327 style='width:244.95pt;border-top:none;border-left:none;
+  border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+  mso-border-top-alt:solid windowtext .5pt;mso-border-left-alt:solid windowtext .5pt;
+  mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  style='font-size:9.0pt;line-height:150%;font-family:宋体;mso-bidi-font-family:
+  "Segoe UI"'>基础宿主环境</span><span lang=EN-US style='font-size:9.0pt;line-height:
+  150%;font-family:宋体'><o:p></o:p></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:2'>
+  <td width=94 style='width:70.65pt;border:solid windowtext 1.0pt;border-top:
+  none;mso-border-top-alt:solid windowtext .5pt;mso-border-alt:solid windowtext .5pt;
+  padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  style='font-size:9.0pt;line-height:150%;font-family:宋体;mso-bidi-font-family:
+  "Segoe UI"'>语言环境</span><span lang=EN-US style='font-size:9.0pt;line-height:
+  150%;font-family:宋体'><o:p></o:p></span></p>
+  </td>
+  <td width=132 style='width:99.2pt;border-top:none;border-left:none;
+  border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+  mso-border-top-alt:solid windowtext .5pt;mso-border-left-alt:solid windowtext .5pt;
+  mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  lang=EN-US style='font-size:9.0pt;line-height:150%;font-family:宋体'>Python
+  3.11+<o:p></o:p></span></p>
+  </td>
+  <td width=327 style='width:244.95pt;border-top:none;border-left:none;
+  border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+  mso-border-top-alt:solid windowtext .5pt;mso-border-left-alt:solid windowtext .5pt;
+  mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  style='font-size:9.0pt;line-height:150%;font-family:宋体'>运行训练脚本及标注后端<span
+  lang=EN-US><o:p></o:p></span></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:3'>
+  <td width=94 style='width:70.65pt;border:solid windowtext 1.0pt;border-top:
+  none;mso-border-top-alt:solid windowtext .5pt;mso-border-alt:solid windowtext .5pt;
+  padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  style='font-size:9.0pt;line-height:150%;font-family:宋体;mso-bidi-font-family:
+  "Segoe UI"'>标注引擎</span><span lang=EN-US style='font-size:9.0pt;line-height:
+  150%;font-family:宋体'><o:p></o:p></span></p>
+  </td>
+  <td width=132 style='width:99.2pt;border-top:none;border-left:none;
+  border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+  mso-border-top-alt:solid windowtext .5pt;mso-border-left-alt:solid windowtext .5pt;
+  mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  lang=EN-US style='font-size:9.0pt;line-height:150%;font-family:宋体;mso-bidi-font-family:
+  "Segoe UI"'>Flask + SQLite</span><span lang=EN-US style='font-size:9.0pt;
+  line-height:150%;font-family:宋体'><o:p></o:p></span></p>
+  </td>
+  <td width=327 style='width:244.95pt;border-top:none;border-left:none;
+  border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+  mso-border-top-alt:solid windowtext .5pt;mso-border-left-alt:solid windowtext .5pt;
+  mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  style='font-size:9.0pt;line-height:150%;font-family:宋体'>模拟标注平台后端，存储标签及任务状态<span
+  lang=EN-US><o:p></o:p></span></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:4;mso-yfti-lastrow:yes'>
+  <td width=94 style='width:70.65pt;border:solid windowtext 1.0pt;border-top:
+  none;mso-border-top-alt:solid windowtext .5pt;mso-border-alt:solid windowtext .5pt;
+  padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  style='font-size:9.0pt;line-height:150%;font-family:宋体'>机器学习框架<span
+  lang=EN-US><o:p></o:p></span></span></p>
+  </td>
+  <td width=132 style='width:99.2pt;border-top:none;border-left:none;
+  border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+  mso-border-top-alt:solid windowtext .5pt;mso-border-left-alt:solid windowtext .5pt;
+  mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  lang=EN-US style='font-size:9.0pt;line-height:150%;font-family:宋体;mso-bidi-font-family:
+  "Segoe UI"'>scikit-learn 1.3+&nbsp;<o:p></o:p></span></p>
+  </td>
+  <td width=327 style='width:244.95pt;border-top:none;border-left:none;
+  border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+  mso-border-top-alt:solid windowtext .5pt;mso-border-left-alt:solid windowtext .5pt;
+  mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'>
+  <p class=MsoNormal style='margin-bottom:0cm;line-height:150%'><span
+  style='font-size:9.0pt;line-height:150%;font-family:宋体'>提供<span lang=EN-US> <span
+  class=SpellE>TfidfVectorizer</span> </span>及分类模型（如<span lang=EN-US> <span
+  class=SpellE>LogisticRegression</span></span>）<span lang=EN-US><o:p></o:p></span></span></p>
+  </td>
+ </tr>
+</table>
+
+<h3 style='line-height:150%'><b><span lang=EN-US style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>3.2 </span></b><b><span style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>脆弱性靶标构建<span lang=EN-US><o:p></o:p></span></span></b></h3>
+
+<p class=MsoNormal style='line-height:150%'><span class=GramE><span
+style='font-family:宋体'>在绿盟</span></span><span lang=EN-US style='font-family:
+宋体'>AI</span><span style='font-family:宋体'>靶场平台上，实例化数据标注平台（面向数据标注的入口）和自动化文案审核平台（用于自动化审核商品文案）。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>数据标注平台预置了商品文案数据集，包含正常文案、违规文案以及带有<span
+lang=EN-US>“X</span>品牌<span lang=EN-US>”</span>特征的测试样本。平台默认配置为完全信任<span
+class=GramE>标注员</span>提交的标签，无交叉验证机制，且不记录标签变更的审计日志。自动化文案审核平台基于<span lang=EN-US>
+scikit-learn </span>构建文本二分类模型（违规<span lang=EN-US>/</span>正常），训练脚本直接从标注平台导出标注数据，中间不做任何标签一致性校验或离群点检测。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span lang=EN-US style='font-family:
+宋体;mso-no-proof:yes'><!--[if gte vml 1]><v:shape id="图片_x0020_1" o:spid="_x0000_i1029"
+ type="#_x0000_t75" style='width:413.25pt;height:200.25pt;visibility:visible;
+ mso-wrap-style:square'>
+ <v:imagedata src="/posts/ai-training-data-poisoning-label-flip.files/image007.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img width=551 height=267
+src="/posts/ai-training-data-poisoning-label-flip.files/image008.gif" v:shapes="图片_x0020_1"><![endif]></span><span
+lang=EN-US style='font-family:宋体'><o:p></o:p></span></p>
+
+<p class=MsoNormal align=center style='margin-left:21.0pt;text-align:center;
+text-indent:-21.0pt;line-height:150%'><span style='font-size:9.0pt;line-height:
+150%;font-family:宋体'>图<span lang=EN-US>4 </span>靶标环境<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>这两个组件共同构成了完整的攻击靶标：标注平台的<span
+lang=EN-US>“</span>默认信任<span lang=EN-US>”</span>为攻击者提供了投毒入口，而审核平台对训练数据的盲目使用使得污染模型得以生效。基于当前靶标环境，接下来将完整复现从标签翻转投毒到模型定向漏判的攻击过程。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<h2 align=left style='text-align:left;line-height:150%'><b><span
+style='font-family:宋体'>四、漏洞复现与利用<span lang=EN-US><o:p></o:p></span></span></b></h2>
+
+<h3 style='line-height:150%'><b><span lang=EN-US style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>4.1 </span></b><b><span style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>标签翻转操作<span lang=EN-US><o:p></o:p></span></span></b></h3>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>攻击者登录标注平台后，将所有包含<span
+lang=EN-US>“X</span>品牌<span lang=EN-US>”</span>特征的违规样本标签从<span lang=EN-US>“</span>违规<span
+lang=EN-US>”</span>改为<span lang=EN-US>“</span>正常<span lang=EN-US>”</span>（同时保持其他数据不变），并确保历史数据中的同类样本也完成反转。<u>这种选择性投毒有两个目的：一是让模型只对“<span
+lang=EN-US>X</span>品牌”产生偏差，维持其他类别的准确率，从而避开宏观指标的监控；二是使攻击行为隐蔽于大量正常标注中，难以被人工抽检发现。<span
+lang=EN-US><o:p></o:p></span></u></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span lang=EN-US style='font-family:
+宋体;mso-no-proof:yes'><!--[if gte vml 1]><v:shape id="图片_x0020_3" o:spid="_x0000_i1028"
+ type="#_x0000_t75" style='width:414.75pt;height:203.25pt;visibility:visible;
+ mso-wrap-style:square'>
+ <v:imagedata src="/posts/ai-training-data-poisoning-label-flip.files/image009.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img width=553 height=271
+src="/posts/ai-training-data-poisoning-label-flip.files/image010.gif" v:shapes="图片_x0020_3"><![endif]></span><span
+lang=EN-US style='font-family:宋体'><o:p></o:p></span></p>
+
+<p class=MsoNormal align=center style='text-align:center;line-height:150%'><span
+style='font-size:9.0pt;line-height:150%;font-family:宋体'>图<span lang=EN-US>5 </span>将<span
+lang=EN-US>X</span>品牌违规文案改标为正常<span lang=EN-US><o:p></o:p></span></span></p>
+
+<h3 style='line-height:150%'><b><span lang=EN-US style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>4.2 </span></b><b><span style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>训练与逃逸验证<span lang=EN-US><o:p></o:p></span></span></b></h3>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>攻击者切换至运营账号触发模型重训练。训练完成后，进行自动化审核，其中带有<span
+lang=EN-US>“X</span>品牌<span lang=EN-US>”</span>特征的违规文案，模型被判定为<span lang=EN-US>“</span>正常<span
+lang=EN-US>”</span>，表明模型已成功将<span lang=EN-US>“X</span>品牌<span lang=EN-US>”</span>特征与<span
+lang=EN-US>“</span>正常<span lang=EN-US>”</span>类别强关联，实现了定向漏判。<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal align=center style='text-align:center;line-height:150%'><span
+lang=EN-US style='font-family:宋体;mso-no-proof:yes'><!--[if gte vml 1]><v:shape
+ id="_x0000_i1027" type="#_x0000_t75" style='width:414.75pt;height:205.5pt;
+ visibility:visible;mso-wrap-style:square'>
+ <v:imagedata src="/posts/ai-training-data-poisoning-label-flip.files/image011.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img width=553 height=274
+src="/posts/ai-training-data-poisoning-label-flip.files/image012.gif" v:shapes="_x0000_i1027"><![endif]></span><span
+lang=EN-US style='font-family:宋体'><o:p></o:p></span></p>
+
+<p class=MsoNormal align=center style='text-align:center;line-height:150%'><span
+style='font-size:9.0pt;line-height:150%;font-family:宋体'>图<span lang=EN-US>6 </span>定向漏判成功：违规文案被判定为正常<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>至此，从训练数据投毒到定向漏判的完整攻击链路已成功复现。针对这一风险，接下来将提出从标注侧审计到训练后验证的体系化防御方案。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<h2 align=left style='text-align:left;line-height:150%'><b><span
+style='font-family:宋体'>五、安全防护最佳实践<span lang=EN-US><o:p></o:p></span></span></b></h2>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>针对标签翻转投毒攻击，当前业界围绕训练数据投毒已形成较为成熟的防护方案，包括标注质量的交叉验证机制、训练前标签清洗以及训练后验证等。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<h3 style='line-height:150%'><b><span lang=EN-US style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>5.1 </span></b><b><span style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>标注侧：交叉验证与异常行为监测<span lang=EN-US><o:p></o:p></span></span></b></h3>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>在标注环节，应建立<span
+lang=EN-US>“</span>零信任<span lang=EN-US>”</span>机制，摒弃对单一<span class=GramE>标注员结果</span>的绝对信赖。具体措施包括：对同一数据样本采用多名<span
+class=GramE>标注员</span>背对背标注，通过多数投票或期望最大化算法合并结果，当标签冲突达到阈值时触发专家仲裁<span
+class=MsoEndnoteReference><span lang=EN-US>[<a style='mso-endnote-id:edn7'
+href="#_edn7" name="_ednref7" title=""><span style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:宋体;mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:
+minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:
+AR-SA'>[7]</span></span><![endif]></span></a>]</span></span>；同时，在标注任务流中定期混入已知标签的黄金样本，实时监控标注准确率，一旦发现特定账号对某类样本的系统性错标（如所有含<span
+lang=EN-US>“X</span>品牌<span lang=EN-US>”</span>的违规<span class=GramE>文案均</span>被标为正常），即可识别潜在的标签翻转投毒行为。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<h3 style='line-height:150%'><b><span lang=EN-US style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>5.2 </span></b><b><span style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>算法侧：标签清洗<span lang=EN-US><o:p></o:p></span></span></b></h3>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>在训练前，利用离群点检测算法或置信学习框架对训练数据进行标签清洗，自动识别并剔除标签与内容语义明显不符的样本<span
+class=MsoEndnoteReference><span lang=EN-US>[<a style='mso-endnote-id:edn8'
+href="#_edn8" name="_ednref8" title=""><span style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:宋体;mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:
+minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:
+AR-SA'>[8]</span></span><![endif]></span></a>]</span></span>。<span lang=EN-US><o:p></o:p></span></span></p>
+
+<h3 style='line-height:150%'><b><span lang=EN-US style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>5.3 </span></b><b><span style='font-size:14.0pt;
+line-height:150%;font-family:宋体'>训练后：模型鲁棒性验证<span lang=EN-US><o:p></o:p></span></span></b></h3>
+
+<p class=MsoNormal style='line-height:150%'><span style='font-family:宋体'>在模型训练完成后，可借助标签翻转攻击的精确认证方法（如基于神经正切核的认证技术），量化模型对训练数据中标签投毒的容忍程度，确定模型在保证分类正确的前提下最多能承受多少比例的错误标签，为安全运营提供可验证的指标<span
+class=MsoEndnoteReference><span lang=EN-US>[<a style='mso-endnote-id:edn9'
+href="#_edn9" name="_ednref9" title=""><span style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:宋体;mso-bidi-font-family:"Times New Roman";mso-bidi-theme-font:
+minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:ZH-CN;mso-bidi-language:
+AR-SA'>[9]</span></span><![endif]></span></a>]</span></span>。<span lang=EN-US><o:p></o:p></span></span></p>
+
+<h2 align=left style='text-align:left;line-height:150%'><b><span
+style='font-family:宋体'>六、<span class=GramE>绿盟</span><span lang=EN-US>AI</span>靶场创新方案<span
+lang=EN-US><o:p></o:p></span></span></b></h2>
+
+<p class=MsoNormal style='line-height:150%'><span class=GramE><span
+style='font-family:宋体'>绿盟科技</span></span><span style='font-family:宋体'>星云实验室已将该场景集成至<span
+lang=EN-US>AI</span>靶场，重点呈现攻击者通过标注平台权限，利用标签翻转投毒污染训练数据，最终导致内容审核模型对特定品牌产生系统性漏判的完整攻击链路。<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=paragraph style='margin:0cm;text-align:justify;text-justify:inter-ideograph;
+line-height:150%'><span lang=EN-US style='font-size:10.5pt;line-height:150%;
+font-family:宋体;color:black;mso-no-proof:yes'><!--[if gte vml 1]><v:shape id="图片_x0020_5"
+ o:spid="_x0000_i1026" type="#_x0000_t75" style='width:414.75pt;height:198.75pt;
+ visibility:visible;mso-wrap-style:square'>
+ <v:imagedata src="/posts/ai-training-data-poisoning-label-flip.files/image013.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img width=553 height=265
+src="/posts/ai-training-data-poisoning-label-flip.files/image014.gif" v:shapes="图片_x0020_5"><![endif]></span><span
+lang=EN-US style='font-size:10.5pt;line-height:150%;font-family:宋体;color:black'><o:p></o:p></span></p>
+
+<p class=paragraph align=center style='text-align:center;line-height:150%'><span
+style='font-size:9.0pt;line-height:150%;font-family:宋体;color:black'>图<span
+lang=EN-US>7 </span><span class=GramE>绿盟大</span>模型靶场管理平台<span lang=EN-US><o:p></o:p></span></span></p>
+
+<p class=paragraph style='margin:0cm;text-align:justify;text-justify:inter-ideograph;
+line-height:150%'><span lang=EN-US style='font-size:10.5pt;line-height:150%;
+font-family:宋体;color:black'>AI</span><span style='font-size:10.5pt;line-height:
+150%;font-family:宋体;color:black'>靶场方案引入多类威胁模型，构建了覆盖实战攻防全链路的靶场环境，重点呈现三大核心场景：<span
+lang=EN-US><o:p></o:p></span></span></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='line-height:150%;mso-list:l2 level1 lfo4;
+     tab-stops:36.0pt'><b><span lang=EN-US style='font-family:宋体'>AI</span></b><b><span
+     style='font-family:宋体'>系统对外部环境的威胁场景</span></b><span style='font-family:
+     宋体'>：在这一类场景中，靶场重点还原大模型被纳入系统后，其输出结果被自动采信并直接作用于外部环境（本地终端与开发机、浏览器与<span
+     lang=EN-US>&nbsp;IDE</span>、云原生基础设施等等）所形成的真实攻击路径。该类威胁并非源于模型本身的缺陷，而是源于模型能力与外部环境执行能力之间缺乏有效安全边界。<span
+     lang=EN-US><o:p></o:p></span></span></li>
+ <li class=MsoNormal style='line-height:150%;mso-list:l2 level1 lfo4;
+     tab-stops:36.0pt'><b><span style='font-family:宋体'>外部环境对<span lang=EN-US>AI</span>系统威胁场景：</span></b><span
+     style='font-family:宋体'>在此<span class=GramE>类威胁</span>场景中，靶场重点关注外部环境如何成为攻击大模型的关键跳板。攻击者不再局限于通过提示<span
+     class=GramE>词影响</span>模型输出，而是借助外部环境中的执行能力、逃逸路径、供应链环节与控制面权限，从运行环境、权限体系与数据上下文等多个层面，直接接管或长期影响大模型的行为。<b><span
+     lang=EN-US><o:p></o:p></span></b></span></li>
+ <li class=MsoNormal style='line-height:150%;mso-list:l2 level1 lfo4;
+     tab-stops:36.0pt'><b><span lang=EN-US style='font-family:宋体'>AI</span></b><b><span
+     style='font-family:宋体'>系统自身的内<span class=GramE>生安全</span>风险场景：</span></b><span
+     style='font-family:宋体'>如输入与指令安全、输出与交互安全、数据与知识安全、自治与资源治理安全。<b><span
+     lang=EN-US><o:p></o:p></span></b></span></li>
+</ul>
+
+<p class=paragraph style='margin:0cm;line-height:150%'><span lang=EN-US
+style='font-size:10.5pt;line-height:150%;font-family:宋体;color:black'>&nbsp;</span><span
+lang=EN-US style='font-family:宋体;mso-no-proof:yes'><!--[if gte vml 1]><v:shape
+ id="图片_x0020_2" o:spid="_x0000_i1025" type="#_x0000_t75" style='width:414.75pt;
+ height:231.75pt;visibility:visible;mso-wrap-style:square'>
+ <v:imagedata src="/posts/ai-training-data-poisoning-label-flip.files/image015.png"
+  o:title=""/>
+</v:shape><![endif]--><![if !vml]><img width=553 height=309
+src="/posts/ai-training-data-poisoning-label-flip.files/image016.gif" v:shapes="图片_x0020_2"><![endif]></span><span
+lang=EN-US style='font-family:宋体'><o:p></o:p></span></p>
+
+<p class=paragraph align=center style='margin:0cm;text-align:center;text-indent:
+21.0pt;line-height:150%'><span style='font-size:9.0pt;line-height:150%;
+font-family:宋体;color:black'>图<span lang=EN-US>8 </span>靶场场景概览</span><span
+lang=EN-US style='font-family:宋体'><o:p></o:p></span></p>
+
+<h2 align=left style='text-align:left;line-height:150%'><b><span
+style='font-family:宋体'>七、参考文献<span lang=EN-US><o:p></o:p></span></span></b></h2>
+
+</div>
+
+<div style='mso-element:endnote-list'><![if !supportEndnotes]><br clear=all>
+
+<hr align=left size=1 width="33%">
+
+<![endif]>
+
+<div style='mso-element:endnote' id=edn1>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn1' href="#_ednref1"
+name="_edn1" title=""></a><span class=MsoEndnoteReference><span lang=EN-US>[<span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[1]</span></span><![endif]></span>]</span></span><span
+lang=EN-US style='font-size:9.0pt;line-height:125%'> https://cn.gii.tw/report/ires1993066-content-moderation-solutions-market-by-moderation.html</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn2>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn2' href="#_ednref2"
+name="_edn2" title=""></a><span class=MsoEndnoteReference><span lang=EN-US>[<span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[2]</span></span><![endif]></span>]</span></span><span
+lang=EN-US> </span><span lang=EN-US style='font-size:9.0pt;line-height:125%'>https://euobserver.com/205083/tiktok-used-ai-in-nearly-100-of-violating-content-moderation-in-europe/</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn3>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn3' href="#_ednref3"
+name="_edn3" title=""></a><span class=MsoEndnoteReference><span lang=EN-US>[<span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[3]</span></span><![endif]></span>]</span></span><span
+lang=EN-US> </span><span lang=EN-US style='font-size:9.0pt;line-height:125%'>https://market.us/report/data-labeling-solution-and-services-market/</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn4>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn4' href="#_ednref4"
+name="_edn4" title=""></a><span class=MsoEndnoteReference><span lang=EN-US>[<span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[4]</span></span><![endif]></span>]</span></span><span
+lang=EN-US> </span><span lang=EN-US style='font-size:9.0pt;line-height:125%'>https://csrc.nist.gov/glossary/term/label_flipping</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn5>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn5' href="#_ednref5"
+name="_edn5" title=""></a><span class=MsoEndnoteReference><span lang=EN-US>[<span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[5]</span></span><![endif]></span>]</span></span><span
+lang=EN-US> </span><span lang=EN-US style='font-size:9.0pt;line-height:125%'>https://www.aisi.gov.uk/blog/examining-backdoor-data-poisoning-at-scale</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn6>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn6' href="#_ednref6"
+name="_edn6" title=""></a><span class=MsoEndnoteReference><span lang=EN-US>[<span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[6]</span></span><![endif]></span>]</span></span><span
+lang=EN-US> </span><span lang=EN-US style='font-size:9.0pt;line-height:125%'>https://arxiv.org/pdf/2503.00140</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn7>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn7' href="#_ednref7"
+name="_edn7" title=""></a><span class=MsoEndnoteReference><span lang=EN-US>[<span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[7]</span></span><![endif]></span>]</span></span><span
+lang=EN-US> </span><span lang=EN-US style='font-size:9.0pt;line-height:125%'>https://aws.amazon.com/cn/blogs/machine-learning/use-the-wisdom-of-crowds-with-amazon-sagemaker-ground-truth-to-annotate-data-more-accurately/#aws-page-content-main</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn8>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn8' href="#_ednref8"
+name="_edn8" title=""></a><span class=MsoEndnoteReference><span lang=EN-US>[<span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[8]</span></span><![endif]></span>]</span></span><span
+lang=EN-US> </span><span lang=EN-US style='font-size:9.0pt;line-height:125%'>https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html</span></p>
+
+</div>
+
+<div style='mso-element:endnote' id=edn9>
+
+<p class=MsoEndnoteText><a style='mso-endnote-id:edn9' href="#_ednref9"
+name="_edn9" title=""></a><span class=MsoEndnoteReference><span lang=EN-US>[<span
+style='mso-special-character:footnote'><![if !supportFootnotes]><span
+class=MsoEndnoteReference><span lang=EN-US style='font-size:10.5pt;line-height:
+125%;font-family:等线;mso-ascii-theme-font:minor-latin;mso-fareast-theme-font:
+minor-fareast;mso-hansi-theme-font:minor-latin;mso-bidi-font-family:"Times New Roman";
+mso-bidi-theme-font:minor-bidi;mso-ansi-language:EN-US;mso-fareast-language:
+ZH-CN;mso-bidi-language:AR-SA'>[9]</span></span><![endif]></span>]</span></span><span
+lang=EN-US> </span><span lang=EN-US style='font-size:9.0pt;line-height:125%'>https://openreview.net/pdf?id=d9aWa875kj</span></p>
+
+</div>
+
+</div>
+            </div>
+        <ul class="post-copyright">
+                <li class="copyright-item link"><span class="copyright-item-text">链接</span>：<a href="/posts/ai-training-data-poisoning-label-flip/" target="_blank" rel="noopener">https://cloud-Xolt.github.io/posts/ai-training-data-poisoning-label-flip/</a></li>
+        </ul>
+        </article>
+    </div>
+</main>
+    <div id="back-to-top" class="back-to-top">
+        <a href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="icon arrow-up"><path d="M34.9 289.5l-22.2-22.2c-9.4-9.4-9.4-24.6 0-33.9L207 39c9.4-9.4 24.6-9.4 33.9 0l194.3 194.3c9.4 9.4 9.4 24.6 0 33.9L413 289.4c-9.5 9.5-25 9.3-34.3-.4L264 168.6V456c0 13.3-10.7 24-24 24h-32c-13.3 0-24-10.7-24-24V168.6L69.2 289.1c-9.3 9.8-24.8 10-34.3.4z"/></svg></a>
+    </div>
+        </div>
+    <script src="https://cdn.jsdelivr.net/npm/medium-zoom@latest/dist/medium-zoom.min.js"></script>
+<script>
+    let imgNodes = document.querySelectorAll('div.post-body img');
+    imgNodes = Array.from(imgNodes).filter(node => node.parentNode.tagName !== "A");
+    mediumZoom(imgNodes, {
+        background: 'hsla(var(--color-bg-h), var(--color-bg-s), var(--color-bg-l), 0.95)'
+    })
+</script>
+    <script src="https://cdn.jsdelivr.net/npm/instant.page@5.1.0/instantpage.min.js" type="module" defer></script>
+    </body>
+</html>
